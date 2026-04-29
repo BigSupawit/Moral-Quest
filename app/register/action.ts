@@ -8,6 +8,8 @@ try{
   const studentname = formData.get("studentname");
   const studentid = formData.get("studentid");
   const photo = formData.get("photo") as File;
+  const grade = formData.get("grade");
+  const guildname = formData.get("guildname");  
   const fileName = uuidv4();
 
   const supabase = await createClient();
@@ -44,7 +46,9 @@ try{
     .insert([{ 
         student_name: studentname, 
         student_id: studentid,      // แก้ให้ตรงกับฐานข้อมูล (มี _)
-        //photo: publicAttachmentUrl.data.publicUrl. //วิธี
+        grade: grade,
+        guild_name: guildname,
+        //photo: publicAttachmentUrl.data.publicUrl. // ถ้าเปิดใช้งานรูปภาพ
      }
     ]);
 

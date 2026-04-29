@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import { Suspense, useActionState } from "react"; // เปลี่ยนมาใช้ react โดยตรง
 import { register } from "./action";
@@ -6,7 +6,7 @@ import { register } from "./action";
 const initialState = {
   success: false,
   message: null,
-}
+};
 
 function MainContent() {
   // ใช้ useActionState เพื่อรับค่า pending (สถานะกำลังโหลด)
@@ -18,12 +18,11 @@ function MainContent() {
         <form action={formAction} className="flex flex-col gap-6">
           <h1 className="text-2xl font-bold text-center">สมัครสมาชิก</h1>
           <div className="flex flex-col gap-4">
-            
             <div className="flex flex-col gap-2">
               <label className="text-sm font-medium" htmlFor="studentname">
                 ชื่อนักเรียน
               </label>
-              <input 
+              <input
                 id="studentname" // เพิ่ม ID ให้ตรงกับ Label
                 className="rounded-md px-4 py-2 bg-inherit border focus:ring-2 focus:ring-blue-500 outline-none"
                 name="studentname"
@@ -34,9 +33,10 @@ function MainContent() {
 
             <div className="flex flex-col gap-2">
               <label className="text-sm font-medium" htmlFor="studentid">
-                รหัสนักเรียน
+                ตั้งรหัสนักเรียน
               </label>
-              <input 
+              <input
+                //type="password"
                 id="studentid" // เพิ่ม ID ให้ตรงกับ Label
                 className="rounded-md px-4 py-2 bg-inherit border focus:ring-2 focus:ring-blue-500 outline-none"
                 name="studentid"
@@ -45,7 +45,47 @@ function MainContent() {
               />
             </div>
 
+            {/* เลือกระดับช้น */}
+            <div className="flex flex-col gap-2">
+              <label className="text-sm font-medium" htmlFor="grade">
+                ระดับชั้น
+              </label>
+              <select
+                id="grade"
+                name="grade"
+                className="rounded-md px-4 py-2 bg-inherit border focus:ring-2 focus:ring-blue-500 outline-none appearance-none cursor-pointer"
+                required
+              >
+                <option value="" disabled selected className="text-gray-400">
+                  -- เลือกระดับชั้น --
+                </option>
 
+                {/* วนลูปสร้างตัวเลือก ม.1 - ม.6 */}
+                {[1, 2, 3, 4, 5, 6].map((level) => (
+                  <option
+                    key={level}
+                    value={`ม.${level}`}
+                    className="text-black"
+                  >
+                    มัธยมศึกษาปีที่ {level}
+                  </option>
+                ))}
+
+              </select>
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <label className="text-sm font-medium" htmlFor="guildname">
+                ชื่อทีมของนักเรียน
+              </label>
+              <input
+                id="guildname" // เพิ่ม ID ให้ตรงกับ Label
+                className="rounded-md px-4 py-2 bg-inherit border focus:ring-2 focus:ring-blue-500 outline-none"
+                name="guildname"
+                placeholder="กรอกชื่อทีมของนักเรียน"
+                required
+              />
+            </div>
 
             {/*สำหรับการอัพโหลดรูป*/}
             {/* <div className="flex flex-col gap-2">
@@ -60,8 +100,8 @@ function MainContent() {
             </div> 
             */}
 
-            <button 
-              type="submit" 
+            <button
+              type="submit"
               disabled={isPending} // ป้องกันการกดซ้ำขณะกำลังโหลด
               className="bg-white text-black py-2 rounded-md mt-4 hover:bg-gray-800 disabled:bg-gray-400 transition-all"
             >
@@ -74,7 +114,7 @@ function MainContent() {
                 ⚠️ {state.message}
               </div>
             )}
-            
+
             {state?.success && (
               <div className="bg-green-100 text-green-700 p-3 rounded-md text-center mt-2 border border-green-200">
                 ✅ สมัครสมาชิกสำเร็จ!
@@ -90,7 +130,13 @@ function MainContent() {
 export default function Home() {
   return (
     <main className="min-h-screen flex flex-col items-center bg-red">
-      <Suspense fallback={<div className="p-10 text-center animate-pulse">กำลังเตรียมระบบ...</div>}>
+      <Suspense
+        fallback={
+          <div className="p-10 text-center animate-pulse">
+            กำลังเตรียมระบบ...
+          </div>
+        }
+      >
         <MainContent />
       </Suspense>
     </main>
