@@ -10,6 +10,7 @@ try{
   const photo = formData.get("photo") as File;
   const grade = formData.get("grade");
   const guildname = formData.get("guildname");  
+  const studentfullname = formData.get("studentfullname");  
   const fileName = uuidv4();
 
   const supabase = await createClient();
@@ -22,17 +23,22 @@ try{
     .maybeSingle();
 
   if (existingUser) {
-    return { message: "ชื่อนักเรียนนี้มีอยู่ในระบบแล้ว" };
-  }
+      return { 
+        success: false, 
+        message: "ชื่อนักเรียนนี้มีอยู่ในระบบแล้ว" 
+      };
+    }
 
   const { error } = await supabase.storage
     .from('attachments')
     .upload(fileName, photo);
 
   if (error) {
-    console.log('error', error);
-    return { message: "upload error"};
-  }  
+      return { 
+        success: false, 
+        message: "ไม่สามารถอัปโหลดรูปภาพได้" 
+      };
+    } 
 
   const publicAttachmentUrl = supabase.storage
     .from('attachments')
@@ -45,7 +51,8 @@ try{
     .from("users")
     .insert([{ 
         student_name: studentname, 
-        student_id: studentid,      // แก้ให้ตรงกับฐานข้อมูล (มี _)
+        student_id: studentid,    
+        student_fullname: studentfullname,
         grade: grade,
         guild_name: guildname,
         //photo: publicAttachmentUrl.data.publicUrl. // ถ้าเปิดใช้งานรูปภาพ
@@ -53,14 +60,23 @@ try{
     ]);
 
     if (insertError) {
-        console.log('found some error', insertError);
-        return { message: "register failed"};
+      return { 
+        success: false, 
+        message: "ไม่สามารถบันทึกข้อมูลนักเรียนได้" 
+      };
     }
 
     
-    return {success: true}; 
-    }catch (error) {
-        console.log('error', error)
-        return { message: 'internal server error' }
-    }
+    return { 
+      success: true, 
+      message: "สมัครสมาชิกสำเร็จ!" 
+    }; 
+
+  } catch (error) {
+    // 5. กรณี Error อื่นๆ
+    return { 
+      success: false, 
+      message: "เกิดข้อผิดพลาดภายในเซิร์ฟเวอร์" 
+    };
+  }
 }

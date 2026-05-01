@@ -38,14 +38,14 @@ export async function updateSession(request: NextRequest) {
   const user = data?.claims;
 
   const isProtectedRoute =
-    request.nextUrl.pathname.startsWith("/user") ||
-    request.nextUrl.pathname.startsWith("/protected");
+    request.nextUrl.pathname.startsWith("/protected") ||
+    request.nextUrl.pathname.startsWith("/user");
 
   // 2. ตรรกะการตรวจสอบสิทธิ์
   if (!user && isProtectedRoute) {
     // ถ้าไม่มี User และกำลังจะเข้าหน้าหวงกั้น ให้ดีดไป Login
     const url = request.nextUrl.clone();
-    url.pathname = "/auth/login";
+    url.pathname = "/login";
     return NextResponse.redirect(url);
   }
 
@@ -53,11 +53,11 @@ export async function updateSession(request: NextRequest) {
   if (
     !user &&
     request.nextUrl.pathname !== "/" &&
-    !request.nextUrl.pathname.startsWith("/login") &&
+    !request.nextUrl.pathname.startsWith("/login") && // อนุญาตให้เข้าหน้า login ได้
     !request.nextUrl.pathname.startsWith("/auth")
   ) {
     const url = request.nextUrl.clone();
-    url.pathname = "/auth/login";
+    url.pathname = "/login"; // เปลี่ยนเป็น /login
     return NextResponse.redirect(url);
   }
 }
