@@ -18,7 +18,7 @@ export default function UserManagement() {
     let query = supabase.from("users").select("*", { count: "exact" });
 
     if (search) {
-      query = query.ilike("student_name", `%${search}%`);
+      query = query.ilike("student_fullname", `%${search}%`);
     }
 
     const { data, error, count } = await query.range(
@@ -73,11 +73,11 @@ export default function UserManagement() {
           </thead>
           <tbody>
             {users.map((user: any) => (
-              <tr key={user.id} className="transition-colors">
+              <tr key={user.user_id} className="transition-colors">
                 {" "}
                 {/* เพิ่ม Effect เวลาเอาเมาส์ไปชี้ */}
                 <td className="border border-gray-200 px-4 py-2 text-center">
-                  {user.id}
+                  {user.user_id}
                 </td>
                 <td className="border border-gray-200 px-4 py-2">
                   {user.student_fullname}

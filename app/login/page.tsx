@@ -12,36 +12,55 @@ export default function LoginPage() {
   const router = useRouter();
 
   const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const supabase = createClient();
-    setIsLoading(true);
-    setError(null);
+  e.preventDefault();
+  const supabase = createClient();
+  setIsLoading(true);
+  setError(null);
 
-    try {
-      // 🔍 ตรวจสอบว่ามีแถวที่มี "ชื่อ" และ "รหัส" ตรงกันในตาราง users หรือไม่
-      const { data, error: queryError } = await supabase
-        .from("users")
-        .select("*")
-        .eq("student_name", studentName)
-        .eq("student_id", studentId) // ตรวจสอบว่าตรงทั้งสองค่า
-        .maybeSingle();
+  try {
+    // 1. 🔍 ด่านแรก: ตรวจสอบในตาราง users สำหรับนักเรียนก่อน
+    const { data: studentData, error: studentError } = await supabase
+      .from("users")
+      .select("*")
+      .eq("student_id", studentName)
+      .eq("student_password", studentId)
+      .maybeSingle();
 
-      if (queryError) throw queryError;
+    if (studentError) throw studentError;
 
-      if (!data) {
-        setError("ไม่พบชื่อนักเรียนหรือรหัสนี้ในระบบ");
-      } else {
-        // ✅ หากพบข้อมูล ให้เข้าระบบ (ในที่นี้คือส่งไปหน้าผลลัพธ์)
-        // หมายเหตุ: วิธีนี้ไม่ได้สร้าง Auth Session แต่เป็นการตรวจสอบ Record พื้นฐาน
-        router.push("/user"); 
-        router.refresh();
-      }
-    } catch (err: any) {
-      setError("เกิดข้อผิดพลาดในการเชื่อมต่อระบบ");
-    } finally {
-      setIsLoading(false);
+    if (studentData) {
+      // ✅ พบข้อมูลนักเรียน -> ไปหน้า user
+      router.push("/user");
+      router.refresh();
+      return; // ออกจากฟังก์ชันทันทีเมื่อพบนักเรียน
     }
-  };
+
+    // 2. 🛡️ ด่านที่สอง: หากไม่พบนักเรียน ให้ตรวจสอบในตาราง gm
+    // โดยใช้ studentName เทียบกับ gm_id และ studentId เทียบกับ gm_password
+    const { data: gmData, error: gmError } = await supabase
+      .from("gm")
+      .select("*")
+      .eq("gm_id", studentName) // ใช้ช่องชื่อในการกรอก ID ของ GM
+      .eq("gm_password", studentId) // ใช้ช่องรหัสในการกรอกรหัสของ GM
+      .maybeSingle();
+
+    if (gmError) throw gmError;
+
+    if (gmData) {
+      // ✅ พบข้อมูล GM -> ไปหน้า gm
+      router.push("/gm/photo");
+      router.refresh();
+    } else {
+      // ❌ ไม่พบทั้งคู่
+      setError("ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง");
+    }
+
+  } catch (err: any) {
+    setError("เกิดข้อผิดพลาดในการเชื่อมต่อระบบ");
+  } finally {
+    setIsLoading(false);
+  }
+};
 
   return (
     <main className="min-h-screen flex items-center justify-center bg-black p-4">
