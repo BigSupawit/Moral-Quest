@@ -1,21 +1,23 @@
 "use client";
 import { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { count } from "console";
-import { signOutAction } from "@/app/login/action";
+import { Search, Trophy, Medal, Crown, Star, ChevronLeft, ChevronRight, User } from "lucide-react";
 
 export default function UserManagement() {
   const supabase = createClient();
   const [users, setUsers] = useState<any>([]);
   const [search, setSearch] = useState("");
-
   const [page, setPage] = useState(1);
-  const [itemsPerPage] = useState(3);
+  const [itemsPerPage] = useState(5);
   const [numberOfUsers, setNumberOfUsers] = useState(0);
+  const [isLoading, setIsLoading] = useState(true);
 
   const fetchUsers = async () => {
-    // ดึงข้อมูลพร้อมทำ Pagination และ Search เบื้องต้น
-    let query = supabase.from("users").select("*", { count: "exact" });
+    setIsLoading(true);
+    let query = supabase
+      .from("users")
+      .select("*", { count: "exact" })
+      .order("personal_points", { ascending: false, nullsFirst: false });
 
     if (search) {
       query = query.ilike("student_fullname", `%${search}%`);
@@ -28,106 +30,177 @@ export default function UserManagement() {
 
     if (error) {
       console.error("error", error);
+      setIsLoading(false);
       return;
     }
 
     setUsers(data || []);
     setNumberOfUsers(count || 0);
+    setIsLoading(false);
   };
 
   useEffect(() => {
     fetchUsers();
   }, [page]);
 
-  // เพิ่มฟังก์ชันที่ขาดหายไป
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearch(e.target.value);
   };
 
   const searchUser = () => {
-    setPage(1); // รีเซ็ตไปหน้าแรกเมื่อค้นหา
+    setPage(1);
     fetchUsers();
   };
-  //คำนวณหน้า page
+
   const totalPages = Math.max(1, Math.ceil(numberOfUsers / itemsPerPage));
+
+  // ฟังก์ชันช่วยเลือกสีและไอคอนตามอันดับ
+  const getRankStyle = (rank: number) => {
+    if (rank === 1) return {
+      container: "bg-gradient-to-r from-yellow-500/20 to-transparent border-yellow-500/50 shadow-[0_0_15px_-5px_rgba(234,179,8,0.3)]",
+      icon: <Crown className="text-yellow-500 fill-yellow-500" size={24} />,
+      rankText: "text-yellow-500 font-black text-2xl"
+    };
+    if (rank === 2) return {
+      container: "bg-gradient-to-r from-gray-400/20 to-transparent border-gray-400/50",
+      icon: <Medal className="text-gray-400 fill-gray-400" size={24} />,
+      rankText: "text-gray-400 font-bold text-xl"
+    };
+    if (rank === 3) return {
+      container: "bg-gradient-to-r from-amber-600/20 to-transparent border-amber-600/50",
+      icon: <Medal className="text-amber-600 fill-amber-600" size={24} />,
+      rankText: "text-amber-600 font-bold text-xl"
+    };
+    return {
+      container: "bg-zinc-900/50 border-zinc-800 hover:border-zinc-700",
+      icon: <Star className="text-zinc-600" size={20} />,
+      rankText: "text-zinc-400 font-medium text-lg"
+    };
+  };
+
   return (
-    <div className="animate-in flex-1 flex flex-col gap-20 opacity-100 px-3">
-      <div className="flex gap-2 items-center">
-        <input
-          className="rounded-md px-4 py-2 bg-inherit border w-full"
-          type="text"
-          onChange={handleSearchChange}
-        />
-        <button onClick={searchUser}>Search</button>
-      </div>
-      <main className="flex-1 flex flex-col gap-6">
-        <table className="table-auto border-collapse border border-gray-200 w-full">
-          <thead>
-            <tr>
-              <th className="border border-gray-200 px-4 py-2">ID</th>
-              <th className="border border-gray-200 px-4 py-2">ชื่อ-นามสกุล</th>
-              <th className="border border-gray-200 px-4 py-2">คะแนน</th>
-              <th className="border border-gray-200 px-4 py-2">ทีม</th>
-              <th className="border border-gray-200 px-4 py-2">Attachment</th>
-            </tr>
-          </thead>
-          <tbody>
-            {users.map((user: any) => (
-              <tr key={user.user_id} className="transition-colors">
-                {" "}
-                {/* เพิ่ม Effect เวลาเอาเมาส์ไปชี้ */}
-                <td className="border border-gray-200 px-4 py-2 text-center">
-                  {user.user_id}
-                </td>
-                <td className="border border-gray-200 px-4 py-2">
-                  {user.student_fullname}
-                </td>
-                <td className="border border-gray-200 px-4 py-2 text-center font-bold text-blue-600">
-                  {user.personal_points ?? 0} {/* แสดง 0 หากคะแนนเป็นค่าว่าง */}
-                </td>
-                <td className="border border-gray-200 px-4 py-2">
-                  {user.guild_name}
-                </td>
-                <td className="border border-gray-200 px-4 py-2 text-center">
-                  {user.photo && (
-                    <a
-                      href={user.photo}
-                      className="text-blue-500 hover:underline font-medium"
-                    >
-                      Download file
-                    </a>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <div className="px-5 py-5 flex flex-col xs:flex-row items-center xs:justify-between">
-          <span className="text-xs xs:text-sm ">
-            Page {page}/{totalPages} of {numberOfUsers} จำนวนผู้เข้าร่วม
-          </span>
-          <div className="inline-flex mt-2 xs:mt-0">
-            {page > 1 && (
-              <button
-                onClick={() => setPage(page - 1)}
-                className="text-sm leading-none border border-solid font-bold uppercase px-3 py-1 rounded outline-none focus:outline-none mr-1 mb-1"
-                type="button"
-              >
-                Previous
-              </button>
-            )}
-            {page < totalPages && (
-              <button
-                onClick={() => setPage(page + 1)}
-                className="text-sm leading-none border border-solid font-bold uppercase px-3 py-1 rounded outline-none focus:outline-none mr-1 mb-1"
-                type="button"
-              >
-                Next
-              </button>
-            )}
-          </div>
+    <div className="w-full flex flex-col gap-8 opacity-100">
+      {/* 🔍 Search Bar - Game Style */}
+      <div className="relative group max-w-2xl mx-auto w-full">
+        <div className="absolute inset-0 bg-blue-500/10 blur-xl opacity-0 group-focus-within:opacity-100 transition-opacity rounded-full"></div>
+        <div className="relative flex gap-3 p-1 bg-zinc-900 border border-zinc-800 rounded-full items-center pl-6 pr-2 shadow-2xl">
+          <Search className="text-zinc-500" size={20} />
+          <input
+            className="flex-1 bg-transparent border-none outline-none text-white placeholder:text-zinc-600 py-3"
+            type="text"
+            placeholder="ค้นหาชื่อผู้กล้า..."
+            value={search}
+            onChange={handleSearchChange}
+            onKeyDown={(e) => e.key === 'Enter' && searchUser()}
+          />
+          <button 
+            onClick={searchUser}
+            className="bg-blue-600 hover:bg-blue-500 text-white px-6 py-2 rounded-full font-bold text-sm transition-all active:scale-95 shadow-lg shadow-blue-900/20"
+          >
+            ค้นหา
+          </button>
         </div>
+      </div>
+
+      <div className="flex items-center gap-3 mb-2">
+        <Trophy className="text-yellow-500" size={28} />
+        <h2 className="text-2xl font-black text-white tracking-wider uppercase">Hall of Fame</h2>
+        <div className="h-px flex-1 bg-gradient-to-r from-zinc-800 to-transparent"></div>
+      </div>
+
+      {/* 🏆 Leaderboard Cards */}
+      <main className="flex-1 flex flex-col gap-3 min-h-[500px]">
+        {isLoading ? (
+          <div className="flex-1 flex flex-col items-center justify-center gap-4 text-zinc-500">
+            <div className="w-12 h-12 border-4 border-blue-500/20 border-t-blue-500 rounded-full animate-spin"></div>
+            <p className="animate-pulse">กำลังเรียกข้อมูลผู้กล้า...</p>
+          </div>
+        ) : (
+          <>
+            {users.length === 0 ? (
+              <div className="text-center py-20 text-zinc-600 italic">ไม่พบคะแนนของผู้กล้าในขณะนี้</div>
+            ) : (
+              users.map((user: any, index: number) => {
+                const currentRank = (page - 1) * itemsPerPage + index + 1;
+                const style = getRankStyle(currentRank);
+                return (
+                  <div 
+                    key={user.user_id}
+                    className={`flex items-center gap-4 p-4 md:p-5 rounded-2xl border transition-all duration-300 group ${style.container}`}
+                  >
+                    {/* Rank Section */}
+                    <div className="flex flex-col items-center justify-center min-w-[50px]">
+                      <div className={style.rankText}>{currentRank}</div>
+                      <div className="mt-1">{style.icon}</div>
+                    </div>
+
+                    {/* Avatar Placeholder */}
+                    <div className="w-12 h-12 rounded-full bg-zinc-800 flex items-center justify-center border border-zinc-700 text-zinc-400 group-hover:border-blue-500/50 transition-colors">
+                      <User size={24} />
+                    </div>
+
+                    {/* Info Section */}
+                    <div className="flex-1 flex flex-col md:flex-row md:items-center justify-between gap-2">
+                      <div>
+                        <div className="text-white font-bold text-lg group-hover:text-blue-400 transition-colors">
+                          {user.student_fullname}
+                        </div>
+                        <div className="text-zinc-500 text-xs flex items-center gap-2">
+                          <span className="bg-zinc-800 px-2 py-0.5 rounded text-[10px] border border-zinc-700 uppercase tracking-tighter text-zinc-400">
+                            {user.guild_name || "ไม่มีสังกัด"}
+                          </span>
+                          <span>•</span>
+                          <span>มัธยมศึกษาปีที่ {user.grade || "-"}</span>
+                        </div>
+                      </div>
+
+                      {/* Points Section */}
+                      <div className="flex items-center gap-4">
+                        <div className="text-right">
+                          <div className="text-blue-400 font-black text-2xl tracking-tighter">
+                            {user.personal_points ?? 0}
+                          </div>
+                          <div className="text-[10px] text-zinc-600 uppercase font-bold tracking-widest leading-none">Moral Points</div>
+                        </div>
+                        <div className="h-10 w-px bg-zinc-800 hidden md:block"></div>
+                        <button className="hidden md:flex bg-zinc-800 hover:bg-zinc-700 text-zinc-400 p-2 rounded-lg border border-zinc-700 transition-colors">
+                           <ChevronRight size={18} />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </>
+        )}
       </main>
+
+      {/* 📄 Pagination - Game Badges Style */}
+      <div className="mt-8 flex flex-col md:flex-row items-center justify-between gap-6 border-t border-zinc-900 pt-8">
+        <div className="text-sm text-zinc-500 flex items-center gap-2">
+          แสดงหน้า <span className="text-white font-bold">{page}</span> จาก <span className="text-white font-bold">{totalPages}</span>
+          <span className="mx-2 text-zinc-800">|</span>
+          <span className="italic text-zinc-600">ผู้กล้าทั้งหมด {numberOfUsers} คน</span>
+        </div>
+        
+        <div className="flex gap-2">
+          <button
+            onClick={() => setPage(page - 1)}
+            disabled={page <= 1}
+            className="flex items-center gap-2 px-5 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-400 hover:border-blue-500/50 hover:text-white transition-all disabled:opacity-30 disabled:cursor-not-allowed text-sm font-bold"
+          >
+            <ChevronLeft size={16} /> Previous
+          </button>
+          <button
+            onClick={() => setPage(page + 1)}
+            disabled={page >= totalPages}
+            className="flex items-center gap-2 px-5 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-400 hover:border-blue-500/50 hover:text-white transition-all disabled:opacity-30 disabled:cursor-not-allowed text-sm font-bold"
+          >
+            Next <ChevronRight size={16} />
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

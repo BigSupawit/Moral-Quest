@@ -1,9 +1,10 @@
 "use client";
 
-import { Suspense, useActionState } from "react"; // เปลี่ยนมาใช้ react โดยตรง
+import { Suspense, useActionState } from "react";
 import { register } from "./action";
 import { useEffect } from "react";
-import { useRouter } from "next/navigation"; // นำเข้า useRouter
+import { useRouter } from "next/navigation";
+import { User, Lock, UserCircle, School, Users, Info } from "lucide-react";
 
 const initialState = {
   success: false,
@@ -11,151 +12,141 @@ const initialState = {
 };
 
 function MainContent() {
-  // ใช้ useActionState เพื่อรับค่า pending (สถานะกำลังโหลด)
   const [state, formAction, isPending] = useActionState(register, initialState);
   const router = useRouter();
 
   useEffect(() => {
-    // 🔍 ถ้าสมัครสำเร็จ (state.success เป็น true) ให้รอ 2 วินาทีแล้วเด้งไปหน้า login
     if (state?.success) {
       const timer = setTimeout(() => {
         router.push("/login");
-      }, 2000); // 2000ms = 2 วินาที (เพื่อให้เด็กๆ ได้อ่านข้อความ "สมัครสำเร็จ" ก่อน)
-
+      }, 2000);
       return () => clearTimeout(timer);
     }
   }, [state?.success, router]);
 
   return (
-    <div className="flex-1 w-full flex flex-col items-center p-8">
-      <div className="animate-in flex-1 flex flex-col gap-6 w-full max-w-md bg-black p-8 rounded-xl shadow-lg border border-gray-100 mt-10">
+    <div className="flex-1 w-full flex flex-col items-center p-4 md:p-8">
+      <div className="animate-in flex-1 flex flex-col gap-6 w-full max-w-md bg-white p-8 rounded-2xl shadow-2xl border border-gray-100 mt-4 md:mt-10">
         <form action={formAction} className="flex flex-col gap-6">
-          <h1 className="text-2xl font-bold text-center">สมัครสมาชิก</h1>
-          <div className="flex flex-col gap-4">
+          <div className="text-center">
+            <h1 className="text-3xl font-extrabold text-gray-900">สร้างบัญชีใหม่</h1>
+            <p className="text-gray-500 mt-2 text-sm">เข้าร่วมการเดินทางใน Moral Quest</p>
+          </div>
+
+          <div className="flex flex-col gap-5">
+            {/* ส่วนแนะนำชื่อบัญชี */}
             <div className="flex flex-col gap-2">
-              <label className="text-sm font-medium" htmlFor="studentname">
-                ตั้งชื่อบัญชี
+              <label className="text-sm font-bold text-gray-700 flex items-center gap-2" htmlFor="studentname">
+                <User size={16} className="text-blue-500" /> ตั้งชื่อบัญชี (Username)
               </label>
               <input
-                id="studentname" // เพิ่ม ID ให้ตรงกับ Label
-                className="rounded-md px-4 py-2 bg-inherit border focus:ring-2 focus:ring-blue-500 outline-none"
+                id="studentname"
+                className="rounded-lg px-4 py-3 bg-gray-50 border border-gray-200 focus:ring-2 focus:ring-blue-500 focus:bg-white outline-none transition-all text-black"
                 name="studentname"
-                placeholder=""
+                placeholder="เช่น student01"
                 required
               />
+              <p className="text-[11px] text-gray-400 flex items-center gap-1 px-1">
+                <Info size={10} /> ใช้ภาษาอังกฤษหรือตัวเลข 3-20 ตัวอักษร
+              </p>
             </div>
 
+            {/* ส่วนแนะนำรหัสผ่าน */}
             <div className="flex flex-col gap-2">
-              <label className="text-sm font-medium" htmlFor="studentid">
-                สร้างรหัสผ่าน
+              <label className="text-sm font-bold text-gray-700 flex items-center gap-2" htmlFor="studentid">
+                <Lock size={16} className="text-blue-500" /> สร้างรหัสผ่าน (Password)
               </label>
               <input
-                //type="password"
-                id="studentid" // เพิ่ม ID ให้ตรงกับ Label
-                className="rounded-md px-4 py-2 bg-inherit border focus:ring-2 focus:ring-blue-500 outline-none"
+                type="password"
+                id="studentid"
+                className="rounded-lg px-4 py-3 bg-gray-50 border border-gray-200 focus:ring-2 focus:ring-blue-500 focus:bg-white outline-none transition-all text-black"
                 name="studentid"
-                placeholder="แนะนำให้ตั้งรหัสผ่านจำนวน 6 ขึ้นไป"
+                placeholder="รหัสผ่านที่คุณจำได้"
                 required
               />
+              <p className="text-[11px] text-gray-400 flex items-center gap-1 px-1">
+                <Info size={10} /> แนะนำ 6 ตัวอักษรขึ้นไปเพื่อความปลอดภัย
+              </p>
             </div>
 
+            <hr className="my-1 border-gray-100" />
+
+            {/* ข้อมูลนักเรียน */}
             <div className="flex flex-col gap-2">
-              <label className="text-sm font-medium" htmlFor="studentfullname">
-                ชื่อ-นามสกุล
+              <label className="text-sm font-bold text-gray-700 flex items-center gap-2" htmlFor="studentfullname">
+                <UserCircle size={16} className="text-blue-500" /> ชื่อ-นามสกุลจริง
               </label>
               <input
-                id="studentfullname" // เพิ่ม ID ให้ตรงกับ Label
-                className="rounded-md px-4 py-2 bg-inherit border focus:ring-2 focus:ring-blue-500 outline-none"
+                id="studentfullname"
+                className="rounded-lg px-4 py-3 bg-gray-50 border border-gray-200 focus:ring-2 focus:ring-blue-500 focus:bg-white outline-none transition-all text-black"
                 name="studentfullname"
-                placeholder="กรอกชื่อนักเรียน"
+                placeholder="ด.ช. สมชาย รักดี"
                 required
               />
             </div>
 
-            {/* เลือกระดับช้น */}
-            <div className="flex flex-col gap-2">
-              <label className="text-sm font-medium" htmlFor="grade">
-                ระดับชั้น
-              </label>
-              <select
-                id="grade"
-                name="grade"
-                className="rounded-md px-4 py-2 bg-inherit border focus:ring-2 focus:ring-blue-500 outline-none appearance-none cursor-pointer"
-                required
-              >
-                <option value="" disabled selected className="text-gray-400">
-                  -- เลือกระดับชั้น --
-                </option>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="flex flex-col gap-2">
+                <label className="text-sm font-bold text-gray-700 flex items-center gap-2" htmlFor="grade">
+                  <School size={16} className="text-blue-500" /> ระดับชั้น
+                </label>
+                <select
+                  id="grade"
+                  name="grade"
+                  defaultValue=""
+                  className="rounded-lg px-4 py-3 bg-gray-50 border border-gray-200 focus:ring-2 focus:ring-blue-500 outline-none cursor-pointer text-black"
+                  required
+                >
+                  <option value="" disabled>เลือกชั้น</option>
+                  {[1, 2, 3, 4, 5, 6].map((level) => (
+                    <option key={level} value={`ม.${level}`}>มัธยมศึกษาปีที่ {level}</option>
+                  ))}
+                </select>
+              </div>
 
-                {/* วนลูปสร้างตัวเลือก ม.1 - ม.6 */}
-                {[1, 2, 3, 4, 5, 6].map((level) => (
-                  <option
-                    key={level}
-                    value={`ม.${level}`}
-                    className="text-black"
-                  >
-                    มัธยมศึกษาปีที่ {level}
-                  </option>
-                ))}
-              </select>
+              <div className="flex flex-col gap-2">
+                <label className="text-sm font-bold text-gray-700 flex items-center gap-2" htmlFor="guildname">
+                  <Users size={16} className="text-blue-500" /> ชื่อกิลด์/ทีม
+                </label>
+                <input
+                  id="guildname"
+                  className="rounded-lg px-4 py-3 bg-gray-50 border border-gray-200 focus:ring-2 focus:ring-blue-500 focus:bg-white outline-none transition-all text-black"
+                  name="guildname"
+                  placeholder="เช่น ทีมสายฟ้า"
+                  required
+                />
+              </div>
             </div>
-
-            <div className="flex flex-col gap-2">
-              <label className="text-sm font-medium" htmlFor="guildname">
-                ชื่อทีมของนักเรียน
-              </label>
-              <input
-                id="guildname" // เพิ่ม ID ให้ตรงกับ Label
-                className="rounded-md px-4 py-2 bg-inherit border focus:ring-2 focus:ring-blue-500 outline-none"
-                name="guildname"
-                placeholder="กรอกชื่อทีมของนักเรียน"
-                required
-              />
-            </div>
-
-            {/*สำหรับการอัพโหลดรูป*/}
-            {/* <div className="flex flex-col gap-2">
-              <label className="text-sm font-medium">รูปถ่ายนักเรียน</label>
-              <input 
-                type="file"
-                className="rounded-md px-4 py-2 bg-inherit border cursor-pointer"
-                name="photo"
-                accept="image/*" // กำหนดให้เลือกได้เฉพาะรูปภาพ
-                //required
-              />
-            </div> 
-            */}
 
             <button
               type="submit"
-              disabled={isPending} // ป้องกันการกดซ้ำขณะกำลังโหลด
-              className="bg-white text-black py-2 rounded-md mt-4 hover:bg-gray-800 disabled:bg-gray-400 transition-all"
+              disabled={isPending}
+              className="bg-blue-600 text-white py-4 rounded-xl mt-4 hover:bg-blue-700 active:scale-[0.98] disabled:bg-gray-300 disabled:scale-100 transition-all font-bold shadow-lg shadow-blue-100"
             >
-              {isPending ? "กำลังบันทึก..." : "สมัครสมาชิก"}
+              {isPending ? "กำลังบันทึกข้อมูล..." : "สมัครสมาชิกเลย"}
             </button>
 
-            {/* การแสดงผลสถานะที่อ่านง่ายขึ้น */}
             {state?.message && !state.success && (
-              <div className="text-red-500 text-sm mt-2 text-center">
-                ⚠️ {state.message}
+              <div className="bg-red-50 text-red-600 p-3 rounded-lg text-xs text-center border border-red-100 font-bold animate-shake">
+                ❌ {state.message}
               </div>
             )}
 
             {state?.success && (
-              <div className="bg-green-100 text-green-700 p-3 rounded-md text-center mt-2 border border-green-200">
-                สมัครสมาชิกสำเร็จ !
+              <div className="bg-green-50 text-green-600 p-4 rounded-lg text-center border border-green-100 font-bold">
+                🎉 สมัครสมาชิกสำเร็จ! กำลังไปหน้า Login...
               </div>
             )}
           </div>
-          {/* 🛠️ ส่วนที่เพิ่มใหม่: ปุ่มกลับหน้า Login */}
-          <div className="text-center mt-4">
-            <p className="text-sm text-gray-400">
-              มีบัญชีอยู่แล้วใช่ไหม?{" "}
+
+          <div className="text-center mt-2 pb-2">
+            <p className="text-sm text-gray-500">
+              มีบัญชีอยู่แล้ว?{" "}
               <a
                 href="/login"
-                className="text-white hover:text-blue-400 underline transition-colors font-medium"
+                className="text-blue-600 hover:text-blue-800 font-bold transition-colors underline underline-offset-4"
               >
-                เข้าสู่ระบบที่นี่
+                เข้าสู่ระบบ
               </a>
             </p>
           </div>
@@ -167,14 +158,8 @@ function MainContent() {
 
 export default function Home() {
   return (
-    <main className="min-h-screen flex flex-col items-center bg-red">
-      <Suspense
-        fallback={
-          <div className="p-10 text-center animate-pulse">
-            กำลังเตรียมระบบ...
-          </div>
-        }
-      >
+    <main className="min-h-screen flex flex-col items-center bg-[#fdfdfd]">
+      <Suspense fallback={<div className="p-10 text-center animate-pulse text-gray-400">กำลังเตรียมระบบ...</div>}>
         <MainContent />
       </Suspense>
     </main>

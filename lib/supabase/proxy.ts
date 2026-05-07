@@ -1,14 +1,32 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { hasEnvVars } from "../utils";
+import { decrypt } from "../session";
 
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({
     request,
   });
 
-  if (!hasEnvVars) {
+  const pathname = request.nextUrl.pathname;
+
+  // 🛡️ 1. กรองหน้าที่ไม่ต้องตรวจสิทธิ์ออกก่อน (Public Routes)
+  const isPublicRoute = 
+    pathname === "/" || 
+    pathname.startsWith("/login") || 
+    pathname.startsWith("/auth") || 
+    pathname.startsWith("/register");
+
+  if (isPublicRoute) {
     return supabaseResponse;
+  }
+
+  // 🛡️ 2. เริ่มการตรวจสอบสิทธิ์สำหรับหน้า Private
+  if (!hasEnvVars) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/login";
+    url.searchParams.set("message", "unauthorized");
+    return NextResponse.redirect(url);
   }
 
   const supabase = createServerClient(
@@ -34,30 +52,43 @@ export async function updateSession(request: NextRequest) {
     },
   );
 
-  const { data } = await supabase.auth.getClaims();
-  const user = data?.claims;
+  // ดึงข้อมูล User และ Custom Session
+  const { data: { user } } = await supabase.auth.getUser();
+  const mqSessionCookie = request.cookies.get("mq-session-v2");
+  
+  // 🔐 Decrypt JWT Session (Secure)
+  let mqSession = null;
+  if (mqSessionCookie) {
+    mqSession = await decrypt(mqSessionCookie.value);
+  }
 
-  const isProtectedRoute =
-    request.nextUrl.pathname.startsWith("/protected") ||
-    request.nextUrl.pathname.startsWith("/user");
-
-  // 2. ตรรกะการตรวจสอบสิทธิ์
-  if (!user && isProtectedRoute) {
-    // ถ้าไม่มี User และกำลังจะเข้าหน้าหวงกั้น ให้ดีดไป Login
+  // ฟังก์ชันช่วยสร้าง Redirect URL พร้อมข้อความ
+  const getRedirectLogin = () => {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
+    url.searchParams.set("message", "unauthorized");
     return NextResponse.redirect(url);
+  };
+
+  // 🛡️ 3. ตรวจสอบสิทธิ์หน้า /gm (ต้องมีบทบาท GM เท่านั้น)
+  if (pathname.startsWith("/gm")) {
+    const isGM = (mqSession && mqSession.role === "gm"); 
+    if (!isGM) {
+      return getRedirectLogin();
+    }
   }
 
-  // 3. (Optional) ตรรกะเดิมสำหรับหน้าอื่นๆ ยกเว้นหน้าแรกและหน้า Auth
-  if (
-    !user &&
-    request.nextUrl.pathname !== "/" &&
-    !request.nextUrl.pathname.startsWith("/login") && // อนุญาตให้เข้าหน้า login ได้
-    !request.nextUrl.pathname.startsWith("/auth")
-  ) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/login"; // เปลี่ยนเป็น /login
-    return NextResponse.redirect(url);
+  // 🛡️ 4. ตรวจสอบสิทธิ์หน้า /user และ /protected (ต้อง Login)
+  if (pathname.startsWith("/user") || pathname.startsWith("/protected")) {
+    if (!user && !mqSession) {
+      return getRedirectLogin();
+    }
   }
+
+  // 🛡️ 5. Fallback
+  if (!user && !mqSession) {
+    return getRedirectLogin();
+  }
+
+  return supabaseResponse;
 }

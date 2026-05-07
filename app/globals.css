@@ -66,3 +66,37 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* 🌈 Rainbow Animation for Special Quest Badge */
+@keyframes rainbow-border {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.animate-rainbow {
+  background: linear-gradient(
+    45deg,
+    #ff0000,
+    #ff7f00,
+    #ffff00,
+    #00ff00,
+    #0000ff,
+    #4b0082,
+    #8b00ff
+  );
+  background-size: 400% 400%;
+  animation: rainbow-border 6s ease infinite;
+  color: white;
+  text-shadow: 0 0 5px rgba(0,0,0,0.5);
+  border: none !important;
+}
+
+.animate-rainbow-glow {
+  box-shadow: 0 0 15px rgba(255, 255, 255, 0.1);
+  transition: all 0.3s ease;
+}
+
+.animate-rainbow-glow:hover {
+  box-shadow: 0 0 20px rgba(0, 255, 0, 0.3);
+}

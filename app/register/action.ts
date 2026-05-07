@@ -1,82 +1,85 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
-import { v4 as uuidv4 } from "uuid";
+import bcrypt from "bcryptjs";
+import { registerSchema } from "@/lib/validations";
 
 export async function register(prevState: any, formData: FormData) {
-try{
-  const studentname = formData.get("studentname");
-  const studentid = formData.get("studentid");
-  const photo = formData.get("photo") as File;
-  const grade = formData.get("grade");
-  const guildname = formData.get("guildname");  
-  const studentfullname = formData.get("studentfullname");  
-  const fileName = uuidv4();
+  try {
+    // 1. ดึงข้อมูลและแปลงเป็น Object
+    const rawData = {
+      studentname: formData.get("studentname"),
+      studentid: formData.get("studentid"),
+      grade: formData.get("grade"),
+      guildname: formData.get("guildname"),
+      studentfullname: formData.get("studentfullname"),
+    };
 
-  const supabase = await createClient();
+    // 2. ตรวจสอบข้อมูลด้วย Zod (Input Validation)
+    const validatedFields = registerSchema.safeParse(rawData);
 
-  // ตรวจสอบชื่อซ้ำ
-  const { data: existingUser } = await supabase
-    .from("users")
-    .select("student_name")
-    .eq("student_name", studentname)
-    .maybeSingle();
-
-  if (existingUser) {
-      return { 
-        success: false, 
-        message: "ชื่อนักเรียนนี้มีอยู่ในระบบแล้ว" 
+    if (!validatedFields.success) {
+      const errorMsg = validatedFields.error.flatten().formErrors[0] || 
+                       Object.values(validatedFields.error.flatten().fieldErrors)[0]?.[0] || 
+                       "ข้อมูลไม่ถูกต้อง";
+      return {
+        success: false,
+        message: errorMsg,
       };
     }
 
-  const { error } = await supabase.storage
-    .from('attachments')
-    .upload(fileName, photo);
+    const { studentname, studentid, grade, guildname, studentfullname } = validatedFields.data;
 
-  if (error) {
-      return { 
-        success: false, 
-        message: "ไม่สามารถอัปโหลดรูปภาพได้" 
+    const supabase = await createClient();
+
+    // 3. ตรวจสอบชื่อซ้ำในระบบ
+    const { data: existingUser } = await supabase
+      .from("users")
+      .select("student_id")
+      .eq("student_id", studentname)
+      .maybeSingle();
+
+    if (existingUser) {
+      return {
+        success: false,
+        message: "ชื่อบัญชีนี้มีอยู่ในระบบแล้ว",
       };
-    } 
+    }
 
-  const publicAttachmentUrl = supabase.storage
-    .from('attachments')
-    .getPublicUrl(fileName);
+    // 🔐 4. เข้ารหัสรหัสผ่านก่อนบันทึก
+    const saltRounds = 10;
+    const hashedPassword = await bcrypt.hash(studentid, saltRounds);
 
-  
-  console.log('=== Data', studentname, studentid);
-
-  const { data, error: insertError } = await supabase
-    .from("users")
-    .insert([{ 
-        student_name: studentname, 
-        student_id: studentid,    
+    // 5. บันทึกข้อมูลลงตาราง users
+    const { error: insertError } = await supabase.from("users").insert([
+      {
+        student_id: studentname,
+        student_password: hashedPassword,
         student_fullname: studentfullname,
         grade: grade,
         guild_name: guildname,
-        //photo: publicAttachmentUrl.data.publicUrl. // ถ้าเปิดใช้งานรูปภาพ
-     }
+        personal_points: 0, // ⭐️ กำหนดให้เริ่มที่ 0 คะแนน
+      },
     ]);
 
     if (insertError) {
-      return { 
-        success: false, 
-        message: "ไม่สามารถบันทึกข้อมูลนักเรียนได้" 
+      console.error("Database Insert Error:", insertError);
+      return {
+        success: false,
+        message: "ไม่สามารถบันทึกข้อมูลได้",
       };
     }
 
-    
-    return { 
-      success: true, 
-      message: "สมัครสมาชิกสำเร็จ!" 
-    }; 
+    return {
+      success: true,
+      message: "สมัครสมาชิกสำเร็จ!",
+    };
 
   } catch (error) {
-    // 5. กรณี Error อื่นๆ
-    return { 
-      success: false, 
-      message: "เกิดข้อผิดพลาดภายในเซิร์ฟเวอร์" 
+    console.error("Server-side Error:", error);
+    return {
+      success: false,
+      message: "เกิดข้อผิดพลาดภายในเซิร์ฟเวอร์",
     };
   }
 }
