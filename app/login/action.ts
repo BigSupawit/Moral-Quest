@@ -39,13 +39,14 @@ export async function loginAction(formData: { studentName: string; studentId: st
     }
 
     if (studentData) {
-      // 🔐 ตรวจสอบรหัสผ่าน (รองรับทั้ง Hash และ Plain Text)
+      // 🔐 ตรวจสอบรหัสผ่าน (รองรับทั้ง Hash และ Plain Text ชั่วคราว)
       let isPasswordMatch = false;
       const storedPassword = studentData.student_password || "";
       
       if (storedPassword.startsWith("$2b$") || storedPassword.startsWith("$2a$")) {
         isPasswordMatch = await bcrypt.compare(studentId, storedPassword);
       } else {
+        // ⚠️ หมายเหตุ: ควรย้ายไปใช้ Hash ทั้งหมดในอนาคต
         isPasswordMatch = studentId === storedPassword;
       }
 
@@ -59,7 +60,7 @@ export async function loginAction(formData: { studentName: string; studentId: st
 
         cookieStore.set("mq-session-v2", encryptedSession, {
           httpOnly: true,
-          secure: false, 
+          secure: process.env.NODE_ENV === "production", 
           sameSite: "lax",
           maxAge: 60 * 60 * 24,
           path: "/",
@@ -87,6 +88,7 @@ export async function loginAction(formData: { studentName: string; studentId: st
       if (storedGMPassword.startsWith("$2b$") || storedGMPassword.startsWith("$2a$")) {
         isGMPasswordMatch = await bcrypt.compare(studentId, storedGMPassword);
       } else {
+        // ⚠️ หมายเหตุ: ควรย้ายไปใช้ Hash ทั้งหมดในอนาคต
         isGMPasswordMatch = studentId === storedGMPassword;
       }
 
@@ -100,7 +102,7 @@ export async function loginAction(formData: { studentName: string; studentId: st
 
         cookieStore.set("mq-session-v2", encryptedSession, {
           httpOnly: true,
-          secure: false,
+          secure: process.env.NODE_ENV === "production",
           sameSite: "lax",
           maxAge: 60 * 60 * 24,
           path: "/",

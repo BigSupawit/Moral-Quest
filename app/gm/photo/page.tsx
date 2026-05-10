@@ -1,9 +1,9 @@
 "use client";
 
-import { Suspense, useActionState } from "react"; // เปลี่ยนมาใช้ react โดยตรง
+import { Suspense, useActionState, useState, useEffect } from "react";
 import { register } from "./action";
-import { useEffect } from "react";
-import { useRouter } from "next/navigation"; // นำเข้า useRouter
+import { createClient } from "@/lib/supabase/client";
+import { User, Users, Shield, Sword, Camera, Info } from "lucide-react";
 
 const initialState = {
   success: false,
@@ -11,119 +11,227 @@ const initialState = {
 };
 
 function MainContent() {
-  // ใช้ useActionState เพื่อรับค่า pending (สถานะกำลังโหลด)
   const [state, formAction, isPending] = useActionState(register, initialState);
-  const router = useRouter();
+  const supabase = createClient();
+  
+  const [students, setStudents] = useState<any[]>([]);
+  const [gms, setGms] = useState<any[]>([]);
+  const [quests, setQuests] = useState<any[]>([]);
+  const [isLoadingData, setIsLoadingData] = useState(true);
+
+  // Search States
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedStudent, setSelectedStudent] = useState<any>(null);
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [guildName, setGuildName] = useState("");
+
+  // ดึงข้อมูลสำหรับ Dropdown
+  useEffect(() => {
+    async function fetchData() {
+      setIsLoadingData(true);
+      
+      const { data: studentsData } = await supabase
+        .from("users")
+        .select("user_id, student_fullname, guild_name")
+        .order("student_fullname");
+      
+      const { data: gmsData } = await supabase
+        .from("gm")
+        .select("id, gm_name");
+      
+      const { data: questsData } = await supabase
+        .from("quests")
+        .select("quests_id, title")
+        .eq("is_active", true);
+
+      setStudents(studentsData || []);
+      setGms(gmsData || []);
+      setQuests(questsData || []);
+      setIsLoadingData(false);
+    }
+    fetchData();
+  }, []);
+
+  // กรองรายชื่อนักเรียนตามที่พิมพ์
+  const filteredStudents = students.filter(s => 
+    s.student_fullname.toLowerCase().includes(searchTerm.toLowerCase())
+  ).slice(0, 10); // แสดงแค่ 10 รายการแรกเพื่อความเร็ว
+
+  const handleSelectStudent = (student: any) => {
+    setSelectedStudent(student);
+    setSearchTerm(student.student_fullname);
+    setGuildName(student.guild_name || "");
+    setIsDropdownOpen(false);
+  };
 
   return (
-    <div className="flex-1 w-full flex flex-col items-center p-8">
-      <div className="animate-in flex-1 flex flex-col gap-6 w-full max-w-md bg-black p-8 rounded-xl shadow-lg border border-gray-100 mt-10">
-        <form action={formAction} className="flex flex-col gap-6">
-          <h1 className="text-2xl font-bold text-center">อัพโหลดรูป</h1>
-          <div className="flex flex-col gap-4">
-            <div className="flex flex-col gap-2">
-              <label className="text-sm font-medium" htmlFor="studentname">
-                ID นักเรียน
+    <div className="flex-1 w-full flex flex-col items-center p-4 md:p-8 bg-[#050505] min-h-screen text-zinc-100">
+      <div className="animate-in flex-1 flex flex-col gap-6 w-full max-w-xl bg-zinc-900/50 p-6 md:p-10 rounded-[2.5rem] shadow-2xl border border-zinc-800 mt-6 mb-20 relative overflow-hidden">
+        {/* Decorative Background */}
+        <div className="absolute top-0 right-0 p-8 opacity-5">
+           <Camera size={150} />
+        </div>
+
+        <form action={formAction} className="flex flex-col gap-8 relative z-10">
+          <div className="text-center">
+            <h1 className="text-3xl font-black tracking-tighter text-white mb-2 uppercase">Quest Evidence</h1>
+            <p className="text-zinc-500 text-sm font-medium">บันทึกหลักฐานการทำภารกิจของผู้กล้า</p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* 1. ค้นหาผู้กล้า (Searchable Select) */}
+            <div className="flex flex-col gap-2 relative">
+              <label className="text-xs font-bold uppercase tracking-widest text-zinc-500 flex items-center gap-2">
+                <User size={14} className="text-blue-500" /> ค้นหาผู้กล้า (นักเรียน)
               </label>
-              <input
-                id="users" // เพิ่ม ID ให้ตรงกับ Label
-                className="rounded-md px-4 py-2 bg-inherit border focus:ring-2 focus:ring-blue-500 outline-none"
-                name="users"
-                placeholder=""
-                required
-              />
+              <div className="relative">
+                <input
+                  type="text"
+                  className="w-full rounded-xl px-4 py-3 bg-zinc-950 border border-zinc-800 text-white focus:ring-2 focus:ring-blue-500 outline-none transition-all"
+                  placeholder="พิมพ์ชื่อนักเรียน..."
+                  value={searchTerm}
+                  onChange={(e) => {
+                    setSearchTerm(e.target.value);
+                    setIsDropdownOpen(true);
+                  }}
+                  onFocus={() => setIsDropdownOpen(true)}
+                />
+                {/* Hidden ID Input for Form Submission */}
+                <input type="hidden" name="users" value={selectedStudent?.user_id || ""} required />
+                
+                {/* Search Results Dropdown */}
+                {isDropdownOpen && searchTerm.length > 0 && (
+                  <div className="absolute z-50 w-full mt-2 bg-zinc-900 border border-zinc-800 rounded-2xl shadow-2xl max-h-60 overflow-y-auto overflow-x-hidden backdrop-blur-xl">
+                    {filteredStudents.length > 0 ? (
+                      filteredStudents.map((s) => (
+                        <div
+                          key={s.user_id}
+                          className="px-4 py-3 hover:bg-blue-600 transition-colors cursor-pointer flex justify-between items-center group"
+                          onClick={() => handleSelectStudent(s)}
+                        >
+                          <span className="font-bold text-sm">{s.student_fullname}</span>
+                          <span className="text-[10px] text-zinc-500 group-hover:text-blue-100 font-bold uppercase tracking-widest">{s.guild_name || 'No Guild'}</span>
+                        </div>
+                      ))
+                    ) : (
+                      <div className="px-4 py-6 text-center text-zinc-500 text-xs italic">ไม่พบรายชื่อผู้กล้า</div>
+                    )}
+                  </div>
+                )}
+              </div>
             </div>
 
+            {/* 2. ชื่อกิลด์ (Auto-fill) */}
             <div className="flex flex-col gap-2">
-              <label className="text-sm font-medium" htmlFor="studentid">
-                ชื่อทีมนักเรียน
+              <label className="text-xs font-bold uppercase tracking-widest text-zinc-500 flex items-center gap-2" htmlFor="guild_users">
+                <Users size={14} className="text-purple-500" /> ชื่อกิลด์ (ยืนยัน)
               </label>
               <input
-                //type="password"
-                id="guild_users" // เพิ่ม ID ให้ตรงกับ Label
-                className="rounded-md px-4 py-2 bg-inherit border focus:ring-2 focus:ring-blue-500 outline-none"
+                id="guild_users"
+                className="rounded-xl px-4 py-3 bg-zinc-950 border border-zinc-800 text-white focus:ring-2 focus:ring-blue-500 outline-none"
                 name="guild_users"
-                placeholder=""
+                placeholder="กิลด์จะปรากฏที่นี่..."
+                value={guildName}
+                onChange={(e) => setGuildName(e.target.value)}
                 required
               />
             </div>
 
+            {/* 3. เลือกสภานักเรียน (GM Name) */}
             <div className="flex flex-col gap-2">
-              <label className="text-sm font-medium" htmlFor="studentfullname">
-                รายละเอียดการทำงาน
+              <label className="text-xs font-bold uppercase tracking-widest text-zinc-500 flex items-center gap-2" htmlFor="gm_user">
+                <Shield size={14} className="text-green-500" /> ผู้ให้คะแนน (GM Name)
               </label>
-              <input
-                id="description" // เพิ่ม ID ให้ตรงกับ Label
-                className="rounded-md px-4 py-2 bg-inherit border focus:ring-2 focus:ring-blue-500 outline-none"
-                name="description"
-                placeholder=""
-                required
-              />
-            </div>
-
-            {/* เลือกระดับช้น */}
-           
-
-            <div className="flex flex-col gap-2">
-              <label className="text-sm font-medium" htmlFor="guildname">
-                ID สภานักเรียน
-              </label>
-              <input
-                id="gm_user" // เพิ่ม ID ให้ตรงกับ Label
-                className="rounded-md px-4 py-2 bg-inherit border focus:ring-2 focus:ring-blue-500 outline-none"
+              <select
+                id="gm_user"
                 name="gm_user"
-                placeholder=""
+                className="rounded-xl px-4 py-3 bg-zinc-950 border border-zinc-800 text-white focus:ring-2 focus:ring-blue-500 outline-none transition-all appearance-none cursor-pointer"
                 required
-              />
+              >
+                <option value="">-- เลือกชื่อ GM --</option>
+                {gms.map(g => (
+                  <option key={g.gm_name} value={g.gm_name}>{g.gm_name}</option>
+                ))}
+              </select>
             </div>
 
+            {/* 4. เลือกภารกิจ (Quest) */}
             <div className="flex flex-col gap-2">
-              <label className="text-sm font-medium" htmlFor="guildname">
-                ID ภารกิจ
+              <label className="text-xs font-bold uppercase tracking-widest text-zinc-500 flex items-center gap-2" htmlFor="quests_id">
+                <Sword size={14} className="text-yellow-500" /> ภารกิจที่ทำ (Quest)
               </label>
-              <input
-                id="quests_id" // เพิ่ม ID ให้ตรงกับ Label
-                className="rounded-md px-4 py-2 bg-inherit border focus:ring-2 focus:ring-blue-500 outline-none"
+              <select
+                id="quests_id"
                 name="quests_id"
-                placeholder=""
+                className="rounded-xl px-4 py-3 bg-zinc-950 border border-zinc-800 text-white focus:ring-2 focus:ring-blue-500 outline-none transition-all appearance-none cursor-pointer"
                 required
-              />
+              >
+                <option value="">-- เลือกภารกิจ --</option>
+                {quests.map(q => (
+                  <option key={q.quests_id} value={q.quests_id}>{q.title}</option>
+                ))}
+              </select>
             </div>
+          </div>
 
-            {/*สำหรับการอัพโหลดรูป*/}
-             <div className="flex flex-col gap-2">
-              <label className="text-sm font-medium">รูปถ่ายปฏิบัติงาน</label>
+          {/* รายละเอียดเพิ่มเติม */}
+          <div className="flex flex-col gap-2">
+            <label className="text-xs font-bold uppercase tracking-widest text-zinc-500 flex items-center gap-2" htmlFor="description">
+              <Info size={14} className="text-zinc-500" /> รายละเอียดเพิ่มเติม
+            </label>
+            <textarea
+              id="description"
+              name="description"
+              rows={2}
+              className="rounded-xl px-4 py-3 bg-zinc-950 border border-zinc-800 text-white focus:ring-2 focus:ring-blue-500 outline-none"
+              placeholder="ระบุสิ่งที่นักเรียนทำจริง..."
+              required
+            />
+          </div>
+
+          {/* อัปโหลดรูป */}
+          <div className="flex flex-col gap-2">
+            <label className="text-xs font-bold uppercase tracking-widest text-zinc-500 flex items-center gap-2">
+               <Camera size={14} className="text-blue-500" /> รูปถ่ายปฏิบัติงาน
+            </label>
+            <div className="relative">
               <input 
                 type="file"
-                className="rounded-md px-4 py-2 bg-inherit border cursor-pointer"
+                id="photo"
                 name="photo"
-                accept="image/*" // กำหนดให้เลือกได้เฉพาะรูปภาพ
-                //required
+                className="hidden"
+                accept="image/*"
+                onChange={(e) => {
+                  const label = document.getElementById('file-label');
+                  if (label && e.target.files?.[0]) {
+                    label.innerText = e.target.files[0].name;
+                  }
+                }}
               />
-            </div> 
-            
-
-            <button
-              type="submit"
-              disabled={isPending} // ป้องกันการกดซ้ำขณะกำลังโหลด
-              className="bg-white text-black py-2 rounded-md mt-4 hover:bg-gray-800 disabled:bg-gray-400 transition-all"
-            >
-              {isPending ? "กำลังบันทึก..." : "อัปโหลดข้อมูล"}
-            </button>
-
-            {/* การแสดงผลสถานะที่อ่านง่ายขึ้น */}
-            {state?.message && !state.success && (
-              <div className="text-red-500 text-sm mt-2 text-center">
-                ⚠️ {state.message}
-              </div>
-            )}
-
-            {state?.success && (
-              <div className="bg-green-100 text-green-700 p-3 rounded-md text-center mt-2 border border-green-200">
-                อัปโหลดรูปสำเร็จ !
-              </div>
-            )}
+              <label 
+                htmlFor="photo"
+                id="file-label"
+                className="flex items-center justify-center w-full px-4 py-8 border-2 border-dashed border-zinc-800 rounded-3xl hover:border-blue-500/50 hover:bg-blue-500/5 transition-all cursor-pointer text-zinc-500 font-medium"
+              >
+                กดเพื่อเลือกรูปภาพ หรือ ถ่ายรูป
+              </label>
+            </div>
           </div>
+
+          <button
+            type="submit"
+            disabled={isPending || isLoadingData}
+            className="w-full bg-blue-600 hover:bg-blue-500 text-white py-4 rounded-2xl shadow-xl shadow-blue-900/40 transition-all font-black uppercase tracking-widest active:scale-[0.98] disabled:bg-zinc-800 disabled:text-zinc-600"
+          >
+            {isPending ? "กำลังอัปโหลดข้อมูล..." : "บันทึกภารกิจ"}
+          </button>
+
+          {/* Status Message */}
+          {state?.message && (
+            <div className={`p-4 rounded-2xl text-center text-sm font-bold animate-in fade-in slide-in-from-bottom-2 ${state.success ? "bg-green-500/10 text-green-500 border border-green-500/20" : "bg-red-500/10 text-red-500 border border-red-500/20"}`}>
+              {state.success ? "✨ " : "⚠️ "} {state.message}
+            </div>
+          )}
         </form>
       </div>
     </div>
@@ -132,11 +240,11 @@ function MainContent() {
 
 export default function Home() {
   return (
-    <main className="min-h-screen flex flex-col items-center bg-red">
+    <main className="min-h-screen bg-black">
       <Suspense
         fallback={
-          <div className="p-10 text-center animate-pulse">
-            กำลังเตรียมระบบ...
+          <div className="min-h-screen flex items-center justify-center text-zinc-500 font-bold animate-pulse">
+            กำลังโหลดระบบอัปโหลด...
           </div>
         }
       >

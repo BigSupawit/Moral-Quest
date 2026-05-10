@@ -2,7 +2,10 @@ import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 
-const secretKey = process.env.SESSION_SECRET || "moral-quest-secret-key-at-least-32-chars-long";
+const secretKey = process.env.SESSION_SECRET;
+if (!secretKey) {
+  throw new Error("SESSION_SECRET is not defined in environment variables");
+}
 const key = new TextEncoder().encode(secretKey);
 
 export async function encrypt(payload: any) {

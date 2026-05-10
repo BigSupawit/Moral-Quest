@@ -55,8 +55,8 @@ export async function register(prevState: any, formData: FormData) {
       .insert([
         {
           user_id: Number(users),
-          gm_id: Number(gm_user),
-          photo_id: photoData.photo_id, // 👈 นำ ID ของรูปที่เพิ่งอัปโหลดมาเชื่อมโยง
+          gm_name: String(gm_user), // 👈 ในตารางของคุณใช้ชื่อ column ว่า 'gm_name' เก็บ ID
+          photo_id: photoData.photo_id,
           quests_id: Number(quests_id),
         }
       ]);
