@@ -1,6 +1,6 @@
 "use server";
 
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/server";
 
 export async function createQuest(prevState: any, formData: FormData) {
   try {
@@ -10,7 +10,7 @@ export async function createQuest(prevState: any, formData: FormData) {
     const type = formData.get("type") as string;
     const expiresAtRaw = formData.get("expires_at") as string; // 🎯 รับค่าเวลา
 
-    const supabase = await createClient();
+    const supabase = await createAdminClient();
 
     const { error } = await supabase
       .from("quests")

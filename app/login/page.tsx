@@ -30,7 +30,7 @@ function LoginForm() {
       } else if (result.role === "gm") {
         router.push("/gm");
       }else if (result.role === "admin"){
-        router.push("/admin")
+        router.push("/admin");
       }
       router.refresh();
     } else {

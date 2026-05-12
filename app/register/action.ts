@@ -46,6 +46,23 @@ export async function register(prevState: any, formData: FormData) {
       };
     }
 
+    // 🛡️ 3.1 ตรวจสอบจำนวนสมาชิกในกิลด์ (จำกัด 10 คน)
+    if (guildname) {
+      const { count, error: countError } = await supabase
+        .from("users")
+        .select("*", { count: 'exact', head: true })
+        .eq("guild_name", guildname);
+
+      if (countError) {
+        console.error("Guild Count Error:", countError);
+      } else if (count !== null && count >= 10) {
+        return {
+          success: false,
+          message: `ขออภัย กิลด์ "${guildname}" มีสมาชิกเต็มแล้ว (จำกัด 10 คน)`,
+        };
+      }
+    }
+
     // 🔐 4. เข้ารหัสรหัสผ่านก่อนบันทึก
     const saltRounds = 10;
     const hashedPassword = await bcrypt.hash(studentid, saltRounds);

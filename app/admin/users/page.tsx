@@ -123,7 +123,7 @@ export default function AdminUsersPage() {
               ) : (
                 users.map((user) => (
                   <tr key={user.user_id} className="hover:bg-white/[0.02] transition-colors">
-                    <td className="px-6 py-4 font-mono text-zinc-500 text-xs">{user.student_id}</td>
+                    <td className="px-6 py-4 font-mono text-zinc-500 text-xs">{user.user_id}</td>
                     <td className="px-6 py-4 font-bold text-white">{user.student_fullname}</td>
                     <td className="px-6 py-4 text-zinc-400">{user.grade}</td>
                     <td className="px-6 py-4 text-purple-400 font-medium">{user.guild_name || "-"}</td>

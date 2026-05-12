@@ -1,10 +1,10 @@
 "use server";
 
-import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 
 export async function toggleQuestStatus(id: number, currentStatus: boolean) {
-  const supabase = await createClient();
+  const supabase = await createAdminClient();
   const { error } = await supabase
     .from("quests")
     .update({ is_active: !currentStatus })
@@ -18,7 +18,7 @@ export async function toggleQuestStatus(id: number, currentStatus: boolean) {
 }
 
 export async function deleteQuest(id: number) {
-  const supabase = await createClient();
+  const supabase = await createAdminClient();
   const { error } = await supabase
     .from("quests")
     .delete()

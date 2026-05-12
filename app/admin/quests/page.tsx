@@ -1,16 +1,57 @@
-import { createClient } from "@/lib/supabase/server";
-import { Sword, Plus, Trash2, Power, ArrowLeft, Calendar } from "lucide-react";
+"use client";
+
+import { useState, useEffect } from "react";
+import { createClient } from "@/lib/supabase/client";
+import { Sword, Plus, Trash2, Power, ArrowLeft, Calendar, Star } from "lucide-react";
 import Link from "next/link";
 import { toggleQuestStatus, deleteQuest } from "./action";
 
-export default async function ManageQuests() {
-  const supabase = await createClient();
+/**
+ * 🛡️ หน้าจัดการภารกิจสำหรับผู้ดูแลระบบ
+ * สาเหตุที่ปุ่ม ACTIVE/INACTIVE กดไม่ได้ก่อนหน้านี้:
+ * 1. การใช้ Server Action แบบ Inline ภายใน Loop ของ Server Component มีข้อจำกัดเรื่องการส่งค่า
+ * 2. การเรียกใช้ confirm() ใน Server Action ทำให้เกิด Error (เพราะ confirm มีเฉพาะบน Browser)
+ */
 
-  // ดึงรายการภารกิจทั้งหมด
-  const { data: quests } = await supabase
-    .from("quests")
-    .select("*")
-    .order("created_at", { ascending: false });
+export default function ManageQuests() {
+  const [quests, setQuests] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const supabase = createClient();
+
+  const fetchQuests = async () => {
+    setIsLoading(true);
+    const { data } = await supabase
+      .from("quests")
+      .select("*")
+      .order("created_at", { ascending: false });
+    
+    if (data) setQuests(data);
+    setIsLoading(false);
+  };
+
+  useEffect(() => {
+    fetchQuests();
+  }, []);
+
+  const handleToggleStatus = async (id: number, currentStatus: boolean) => {
+    const res = await toggleQuestStatus(id, currentStatus);
+    if (res.success) {
+      fetchQuests(); // โหลดข้อมูลใหม่หลังจากอัปเดต
+    } else {
+      alert("ไม่สามารถเปลี่ยนสถานะได้: " + res.message);
+    }
+  };
+
+  const handleDelete = async (id: number) => {
+    if (confirm('คุณแน่ใจหรือไม่ที่จะลบภารกิจนี้?')) {
+      const res = await deleteQuest(id);
+      if (res.success) {
+        fetchQuests();
+      } else {
+        alert("ไม่สามารถลบได้: " + res.message);
+      }
+    }
+  };
 
   const formatThaiDate = (dateString: string | null) => {
     if (!dateString) return "ไม่มีวันหมดอายุ";
@@ -40,12 +81,14 @@ export default async function ManageQuests() {
       </div>
 
       <div className="max-w-5xl mx-auto space-y-4">
-        {quests?.length === 0 ? (
+        {isLoading ? (
+          <div className="text-center py-20 text-zinc-500">กำลังโหลดข้อมูลภารกิจ...</div>
+        ) : quests.length === 0 ? (
           <div className="text-center py-20 bg-zinc-900/20 border border-zinc-800 border-dashed rounded-[2rem] text-zinc-600 italic">
             ยังไม่มีการสร้างภารกิจในระบบ
           </div>
         ) : (
-          quests?.map((quest) => (
+          quests.map((quest) => (
             <div key={quest.quests_id} className={`bg-zinc-900/30 border p-6 rounded-[2rem] transition-all group ${quest.is_active ? 'border-zinc-800' : 'border-red-900/30 opacity-60'}`}>
               <div className="flex flex-col md:flex-row justify-between gap-6">
                 <div className="flex-1">
@@ -70,35 +113,21 @@ export default async function ManageQuests() {
                 </div>
 
                 <div className="flex items-center gap-3">
-                   {/* Toggle Active Action */}
-                   <form action={async () => {
-                     "use server";
-                     await toggleQuestStatus(quest.quests_id, quest.is_active);
-                   }}>
                     <button 
-                      type="submit"
+                      onClick={() => handleToggleStatus(quest.quests_id, quest.is_active)}
                       className={`p-3 rounded-xl border transition-all flex items-center gap-2 text-xs font-bold ${quest.is_active ? 'bg-green-500/10 border-green-500/20 text-green-500 hover:bg-green-500/20' : 'bg-zinc-800 border-zinc-700 text-zinc-500 hover:bg-zinc-700'}`}
                     >
                       <Power size={16} />
                       {quest.is_active ? 'ACTIVE' : 'INACTIVE'}
                     </button>
-                   </form>
 
-                   {/* Delete Action */}
-                   <form action={async () => {
-                     "use server";
-                     if (confirm('คุณแน่ใจหรือไม่ที่จะลบภารกิจนี้?')) {
-                       await deleteQuest(quest.quests_id);
-                     }
-                   }}>
                     <button 
-                      type="submit"
+                      onClick={() => handleDelete(quest.quests_id)}
                       className="p-3 bg-red-500/10 border border-red-500/20 text-red-500 rounded-xl hover:bg-red-500/20 transition-all"
                       title="Delete Quest"
                     >
                       <Trash2 size={16} />
                     </button>
-                   </form>
                 </div>
               </div>
             </div>
@@ -106,12 +135,5 @@ export default async function ManageQuests() {
         )}
       </div>
     </div>
-  );
-}
-
-// Icon helper since it wasn't in the scope
-function Star({ size, className }: { size: number, className?: string }) {
-  return (
-    <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
   );
 }

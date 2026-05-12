@@ -26,3 +26,13 @@ export async function decrypt(input: string): Promise<any> {
     return null;
   }
 }
+
+/**
+ * 🍪 ดึงข้อมูล Session จาก Cookie
+ */
+export async function getSession() {
+  const cookieStore = await cookies();
+  const session = cookieStore.get("mq-session-v2")?.value;
+  if (!session) return null;
+  return await decrypt(session);
+}

@@ -18,6 +18,9 @@ export default async function Index() {
           </div>
 
           <div className="flex items-center gap-4 md:gap-6">
+            <Link href="/user/guild" className="flex items-center gap-2 px-4 py-2 bg-zinc-900 border border-zinc-800 hover:border-blue-500/50 hover:text-blue-400 rounded-full transition-all text-xs md:text-sm font-bold active:scale-95 shadow-xl">
+              <ShieldCheck size={16} /> <span className="hidden sm:inline">กิลด์ของฉัน</span>
+            </Link>
             <Link href="/user/history" className="flex items-center gap-2 px-4 py-2 bg-zinc-900 border border-zinc-800 hover:border-blue-500/50 hover:text-blue-400 rounded-full transition-all text-xs md:text-sm font-bold active:scale-95 shadow-xl">
               <History size={16} /> <span className="hidden sm:inline">ประวัติของฉัน</span>
             </Link>

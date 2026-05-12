@@ -75,6 +75,9 @@ export default async function AdminDashboard() {
           <Link href="/admin/gms" className="px-4 py-2 bg-zinc-800 border border-zinc-700 rounded-xl text-sm font-bold hover:bg-zinc-700 transition-all flex items-center gap-2 text-zinc-300">
             <Shield size={16} className="text-green-400" /> จัดการสภา (GM)
           </Link>
+          <Link href="/admin/guilds" className="px-4 py-2 bg-zinc-800 border border-zinc-700 rounded-xl text-sm font-bold hover:bg-zinc-700 transition-all flex items-center gap-2 text-zinc-300">
+            <Users size={16} className="text-blue-400" /> จัดการกิลด์
+          </Link>
           <Link href="/admin/quests" className="px-4 py-2 bg-blue-600 rounded-xl text-sm font-bold shadow-lg shadow-blue-900/40 hover:bg-blue-500 transition-all flex items-center gap-2">
             <Sword size={16} /> จัดการภารกิจ
           </Link>

@@ -1,0 +1,216 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { createClient } from "@/lib/supabase/client";
+import { joinGuild, leaveGuild, getCurrentUserAction } from "./action";
+import { ArrowLeft, Users, Shield, Star, Info, CheckCircle2, AlertCircle } from "lucide-react";
+import Link from "next/link";
+import { isJuniorGrade } from "@/lib/utils";
+
+/**
+ * 🛡️ หน้าจัดการกิลด์สำหรับนักเรียน (User Guild Management)
+ * บันทึกการแก้ไข:
+ * 1. ดึงข้อมูลส่วนตัวเพื่อเช็คว่าอยู่กิลด์ไหน
+ * 2. แสดงรายชื่อเพื่อนร่วมทีมและสถานะ 10-9-8
+ * 3. ระบบสมัครเข้ากิลด์ (เช็คโควตา ม.ต้น/ปลาย 5:5)
+ */
+
+export default function UserGuildPage() {
+  const [user, setUser] = useState<any>(null);
+  const [guildMembers, setGuildMembers] = useState<any[]>([]);
+  const [allGuildNames, setAllGuildNames] = useState<string[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isActionPending, setIsActionPending] = useState(false);
+  const supabase = createClient();
+
+  const fetchData = async () => {
+    setIsLoading(true);
+    
+    // 1. ดึงข้อมูล User ปัจจุบันจาก Session จริงๆ
+    const userData = await getCurrentUserAction();
+    setUser(userData);
+
+    if (userData?.guild_name) {
+      // 2. ดึงสมาชิกในกิลด์เดียวกัน
+      const { data: members } = await supabase
+        .from("users")
+        .select("student_fullname, grade, personal_points")
+        .eq("guild_name", userData.guild_name)
+        .order("personal_points", { ascending: false });
+      setGuildMembers(members || []);
+    } else {
+      // 3. ถ้ายังไม่มีกิลด์ ให้ดึงชื่อกิลด์ที่มีทั้งหมดมาให้เลือก
+      const { data: usersWithGuilds } = await supabase
+        .from("users")
+        .select("guild_name")
+        .not("guild_name", "is", null);
+      
+      const names = Array.from(new Set(usersWithGuilds?.map(u => u.guild_name) || []));
+      setAllGuildNames(names as string[]);
+    }
+    
+    setIsLoading(false);
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  const handleJoin = async (gName: string) => {
+    if (!user) return;
+    setIsActionPending(true);
+    const res = await joinGuild(user.user_id, gName, user.grade);
+    if (res.success) {
+      alert(res.message);
+      fetchData();
+    } else {
+      alert(res.message);
+    }
+    setIsActionPending(false);
+  };
+
+  const handleLeave = async () => {
+    if (!user || !confirm("คุณแน่ใจหรือไม่ที่จะออกจากกิลด์นี้? คะแนนกิลด์จะหายไปตามคุณด้วยนะ")) return;
+    setIsActionPending(true);
+    const res = await leaveGuild(user.user_id);
+    if (res.success) {
+      fetchData();
+    }
+    setIsActionPending(false);
+  };
+
+  if (isLoading) return <div className="min-h-screen bg-black text-white flex items-center justify-center">กำลังโหลดข้อมูลกิลด์...</div>;
+
+  const juniorCount = guildMembers.filter(m => isJuniorGrade(m.grade)).length;
+  const seniorCount = guildMembers.length - juniorCount;
+  const totalPoints = guildMembers.reduce((sum, m) => sum + (m.personal_points || 0), 0);
+
+  return (
+    <div className="min-h-screen bg-[#050505] text-zinc-100 p-6 md:p-10">
+      <div className="max-w-4xl mx-auto mb-10">
+        <Link href="/user" className="inline-flex items-center gap-2 text-zinc-500 hover:text-white transition-colors mb-6">
+          <ArrowLeft size={20} /> กลับหน้าหลัก
+        </Link>
+        
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 bg-zinc-900/50 p-8 rounded-[2.5rem] border border-zinc-800">
+          <div>
+            <h1 className="text-3xl font-black text-white uppercase tracking-tight mb-2">
+              {user?.guild_name ? ` ${user.guild_name}` : "คุณยังไม่มีกิลด์"}
+            </h1>
+            <p className="text-zinc-500 font-medium">
+              {user?.guild_name ? "ร่วมมือกับเพื่อนในทีมเพื่อเป็นที่หนึ่ง!" : "เลือกกิลด์ที่ชอบเพื่อเริ่มสะสมคะแนนทีม"}
+            </p>
+          </div>
+          {user?.guild_name && (
+            <button 
+              onClick={handleLeave}
+              disabled={isActionPending}
+              className="px-6 py-3 bg-red-500/10 text-red-500 border border-red-500/20 rounded-2xl font-bold hover:bg-red-500/20 transition-all text-sm"
+            >
+              ออกจากกิลด์
+            </button>
+          )}
+        </div>
+      </div>
+
+      <div className="max-w-4xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8">
+        {user?.guild_name ? (
+          <>
+            {/* สถิติกิลด์ */}
+            <div className="lg:col-span-1 space-y-6">
+              <div className="bg-blue-600 p-6 rounded-[2.5rem] shadow-2xl shadow-blue-900/20">
+                <p className="text-blue-100 text-xs font-bold uppercase tracking-widest mb-1">คะแนนรวมกิลด์</p>
+                <h3 className="text-4xl font-black text-white">{totalPoints.toLocaleString()}</h3>
+                <div className="mt-4 flex items-center gap-2 text-blue-100/80 text-xs font-bold uppercase">
+                  <Star size={14} /> Ranked #--
+                </div>
+              </div>
+
+              <div className="bg-zinc-900/50 border border-zinc-800 p-6 rounded-[2.5rem]">
+                <h4 className="text-sm font-bold uppercase tracking-widest text-zinc-500 mb-4 flex items-center gap-2">
+                  <Users size={16} /> สมาชิก ({guildMembers.length}/10)
+                </h4>
+                <div className="space-y-4">
+                  <div className="h-2 w-full bg-zinc-800 rounded-full overflow-hidden">
+                    <div className="h-full bg-blue-500 transition-all" style={{ width: `${(guildMembers.length/10)*100}%` }}></div>
+                  </div>
+                  <div className="flex justify-between items-center gap-4">
+                    <div className="flex-1 bg-zinc-950/50 p-3 rounded-2xl border border-zinc-800/50">
+                       <p className="text-[10px] text-blue-400 font-bold uppercase mb-1">ม.ต้น</p>
+                       <p className="text-sm font-black text-white">{juniorCount} คน</p>
+                    </div>
+                    <div className="flex-1 bg-zinc-950/50 p-3 rounded-2xl border border-zinc-800/50">
+                       <p className="text-[10px] text-purple-400 font-bold uppercase mb-1">ม.ปลาย</p>
+                       <p className="text-sm font-black text-white">{seniorCount} คน</p>
+                    </div>
+                  </div>
+                </div>
+                
+                {/* Rule Warning */}
+                <div className={`mt-6 p-4 rounded-2xl border text-[10px] font-bold uppercase tracking-tight flex gap-3 ${guildMembers.length >= 9 ? 'bg-green-500/10 border-green-500/20 text-green-500' : 'bg-red-500/10 border-red-500/20 text-red-500'}`}>
+                  {guildMembers.length >= 9 ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />}
+                  <span>{guildMembers.length >= 9 ? "กิลด์พร้อมรบ (Active Status)" : "คะแนนกิลด์ถูกแช่แข็ง (Frozen)"}</span>
+                </div>
+              </div>
+            </div>
+
+            {/* รายชื่อสมาชิก */}
+            <div className="lg:col-span-2">
+              <div className="bg-zinc-900/30 border border-zinc-800 rounded-[2.5rem] overflow-hidden">
+                <table className="w-full text-left">
+                  <thead>
+                    <tr className="border-b border-zinc-800 bg-zinc-900/50 text-[10px] font-bold text-zinc-500 uppercase tracking-widest">
+                      <th className="px-6 py-4">ผู้กล้าในทีม</th>
+                      <th className="px-6 py-4">ระดับชั้น</th>
+                      <th className="px-6 py-4 text-right">คะแนน</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-zinc-800/50">
+                    {guildMembers.map((member, idx) => (
+                      <tr key={idx} className="hover:bg-white/[0.02] transition-colors">
+                        <td className="px-6 py-4 font-bold text-white">{member.student_fullname}</td>
+                        <td className="px-6 py-4">
+                          <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${isJuniorGrade(member.grade) ? 'bg-blue-500/10 text-blue-400' : 'bg-purple-500/10 text-purple-400'}`}>
+                            {member.grade}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4 text-right font-black text-blue-400">{member.personal_points.toLocaleString()}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </>
+        ) : (
+          /* ส่วนของการเลือกกิลด์กรณีที่ยังไม่มี */
+          <div className="col-span-full">
+            <h2 className="text-xl font-bold mb-6 flex items-center gap-2">
+              <Shield size={20} className="text-blue-500" />
+              กิลด์ที่กำลังเปิดรับสมาชิก
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {allGuildNames.map(gName => (
+                <div key={gName} className="bg-zinc-900/50 border border-zinc-800 p-6 rounded-[2.5rem] hover:border-blue-500/50 transition-all group">
+                  <h3 className="text-xl font-black text-white mb-4 uppercase">{gName}</h3>
+                  <button 
+                    onClick={() => handleJoin(gName)}
+                    disabled={isActionPending}
+                    className="w-full py-3 bg-white text-black rounded-2xl font-black uppercase tracking-widest text-xs hover:bg-blue-500 hover:text-white transition-all"
+                  >
+                    เข้าร่วมกิลด์
+                  </button>
+                </div>
+              ))}
+              {/* ปุ่มสร้างกิลด์ใหม่ (ถ้ามี) */}
+              <button className="bg-zinc-900/20 border-2 border-dashed border-zinc-800 p-6 rounded-[2.5rem] flex flex-col items-center justify-center gap-2 text-zinc-500 hover:border-zinc-700 hover:text-zinc-400 transition-all">
+                <Users size={24} />
+                <span className="font-bold text-xs uppercase tracking-widest">สร้างกิลด์ใหม่</span>
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
