@@ -7,7 +7,19 @@ import { LogOut, Sword, ShieldCheck, Sparkles, History } from "lucide-react";
 export default async function Index() {
   return (
     <div className="flex-1 w-full flex flex-col items-center bg-black min-h-screen text-white">
+      {/* 
+        📝 อธิบาย Tailwind (โครงสร้างหลัก):
+        - flex-1: ให้กินพื้นที่ที่เหลือทั้งหมด
+        - min-h-screen: สูงอย่างน้อยเท่าหน้าจอ 100%
+        - bg-black: พื้นหลังดำสนิท
+      */}
       {/* 🧭 Modern Dark Navbar */}
+      {/* 
+        📝 อธิบาย Tailwind (แถบเมนู Navbar):
+        - h-20: ความสูง 20 (80px)
+        - bg-zinc-950/50 backdrop-blur-xl: พื้นหลังดำโปร่งใส + เอฟเฟกต์กระจกฝ้า (Blur)
+        - sticky top-0: แปะติดขอบบนตลอดเวลาแม้เลื่อนหน้าจอ
+      */}
       <nav className="w-full flex justify-center border-b border-zinc-800 h-20 bg-zinc-950/50 backdrop-blur-xl sticky top-0 z-50">
         <div className="w-full max-w-6xl flex justify-between items-center px-6">
           <div className="flex gap-2 items-center font-black text-2xl tracking-tighter italic">
@@ -43,9 +55,15 @@ export default async function Index() {
       </nav>
 
       {/* 🚀 Hero Section */}
+      {/* 
+        📝 อธิบาย Tailwind (กล่องแนะนำตัว):
+        - bg-gradient-to-br: ไล่สีเฉียงจากบนซ้าย (Top Left) ไปล่างขวา (Bottom Right)
+        - rounded-[2rem]: ทำมุมโค้งมนขนาดใหญ่ 2rem
+      */}
       <section className="w-full max-w-6xl px-6 pt-12 pb-6">
         <div className="relative overflow-hidden bg-gradient-to-br from-blue-600 to-indigo-900 rounded-[2rem] p-8 md:p-12 shadow-2xl shadow-blue-900/20">
           {/* Decorative Elements */}
+          {/* rotate-12: หมุนรูปไอคอน 12 องศาเพื่อความสวยงาม */}
           <div className="absolute top-0 right-0 p-12 opacity-10 rotate-12">
              <ShieldCheck size={200} />
           </div>
@@ -54,6 +72,7 @@ export default async function Index() {
           </div>
 
           <div className="relative z-10 max-w-2xl">
+            {/* inline-flex: จัดเรียงข้างในแบบแนวนอน แต่ขนาดกล่องจะเท่ากับเนื้อหา */}
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/10 text-xs font-bold uppercase tracking-widest text-blue-100 mb-6">
               <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
               Quest Season 1 is Active

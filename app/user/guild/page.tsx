@@ -87,6 +87,11 @@ export default function UserGuildPage() {
 
   return (
     <div className="min-h-screen bg-[#050505] text-zinc-100 p-6 md:p-10">
+      {/* 
+        📝 อธิบาย Tailwind (โครงสร้างหน้ากิลด์):
+        - bg-[#050505]: พื้นหลังดำสนิท
+        - p-6 md:p-10: Padding 6 (มือถือ) / 10 (จอคอม)
+      */}
       <div className="max-w-4xl mx-auto mb-10">
         <Link href="/user" className="inline-flex items-center gap-2 text-zinc-500 hover:text-white transition-colors mb-6">
           <ArrowLeft size={20} /> กลับหน้าหลัก
@@ -118,6 +123,7 @@ export default function UserGuildPage() {
           <>
             {/* สถิติกิลด์ */}
             <div className="lg:col-span-1 space-y-6">
+              {/* shadow-blue-900/20: การใส่เงาสีน้ำเงินแบบจางๆ ให้กล่องดูโดดเด่น */}
               <div className="bg-blue-600 p-6 rounded-[2.5rem] shadow-2xl shadow-blue-900/20">
                 <p className="text-blue-100 text-xs font-bold uppercase tracking-widest mb-1">คะแนนรวมกิลด์</p>
                 <h3 className="text-4xl font-black text-white">{totalPoints.toLocaleString()}</h3>
@@ -131,7 +137,9 @@ export default function UserGuildPage() {
                   <Users size={16} /> สมาชิก ({guildMembers.length}/10)
                 </h4>
                 <div className="space-y-4">
+                  {/* h-2 w-full bg-zinc-800: แถบสีพื้นหลังของ Progress Bar */}
                   <div className="h-2 w-full bg-zinc-800 rounded-full overflow-hidden">
+                    {/* transition-all: ทำให้แถบสีวิ่งเลื่อนแบบนุ่มนวลเวลาข้อมูลเปลี่ยน */}
                     <div className="h-full bg-blue-500 transition-all" style={{ width: `${(guildMembers.length/10)*100}%` }}></div>
                   </div>
                   <div className="flex justify-between items-center gap-4">
@@ -145,6 +153,7 @@ export default function UserGuildPage() {
                     </div>
                   </div>
                 </div>
+...
                 
                 {/* Rule Warning */}
                 <div className={`mt-6 p-4 rounded-2xl border text-[10px] font-bold uppercase tracking-tight flex gap-3 ${guildMembers.length >= 9 ? 'bg-green-500/10 border-green-500/20 text-green-500' : 'bg-red-500/10 border-red-500/20 text-red-500'}`}>

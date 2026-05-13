@@ -19,9 +19,15 @@ export default async function GMPage() {
 
   return (
     <div className="flex-1 w-full min-h-screen bg-[#050505] text-white flex flex-col items-center p-6 pb-20 font-sans">
+      {/* 
+        📝 อธิบาย Tailwind (โครงสร้างหลัก):
+        - bg-[#050505]: พื้นหลังสีดำเข้ม
+        - flex flex-col items-center: จัดเรียงแนวตั้งและให้อยู่กึ่งกลางหน้าจอ
+      */}
       {/* 🧭 Admin Navbar */}
       <nav className="w-full max-w-6xl flex justify-between items-center py-8 mb-8 border-b border-zinc-900">
         <div className="flex items-center gap-3">
+          {/* shadow-[0_0_20px_-5px_...]: การทำเงาเรืองแสงรอบกล่องไอคอน */}
           <div className="w-10 h-10 bg-red-600 rounded-xl flex items-center justify-center shadow-[0_0_20px_-5px_rgba(220,38,38,0.5)]">
             <LayoutDashboard size={22} />
           </div>
@@ -73,10 +79,17 @@ export default async function GMPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-6xl">
         
         {/* 1. จัดการรูปภาพ */}
+        {/* 
+          📝 อธิบาย Tailwind (กล่องโมดูล):
+          - group: ตั้งชื่อกลุ่มแม่ เพื่อให้ไอคอนข้างในขยายขนาดหรือเปลี่ยนสีตามเมื่อ Hover ที่กล่อง
+          - rounded-[2rem]: ขอบมนขนาดใหญ่พิเศษ
+          - active:scale-[0.98]: เอฟเฟกต์ยุบตัวเมื่อกดคลิก (ดูเหมือนกดปุ่มจริงๆ)
+        */}
         <Link 
           href="/gm/photo"
           className="group relative overflow-hidden bg-zinc-900 border border-zinc-800 p-8 rounded-[2rem] transition-all hover:border-blue-600/50 hover:bg-zinc-800/30 active:scale-[0.98] shadow-2xl"
         >
+          {/* absolute -right-4 -bottom-4: วางไอคอนจางๆ ไว้พื้นหลังเพื่อความเท่ */}
           <div className="absolute -right-4 -bottom-4 opacity-5 group-hover:opacity-10 transition-opacity">
             <Camera size={160} />
           </div>

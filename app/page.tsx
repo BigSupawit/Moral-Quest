@@ -10,7 +10,7 @@ async function QuestList() {
   const supabase = await createClient();
   const cookieStore = await cookies();
   const mqSessionCookie = cookieStore.get("mq-session-v2");
-  
+
   // ตรวจสอบว่า Login หรือยัง และเป็น Role อะไร
   let userRole = null;
   if (mqSessionCookie) {
@@ -30,8 +30,11 @@ async function QuestList() {
 
   if (!quests || quests.length === 0) {
     return (
-      <div className="text-zinc-500 text-center py-20 bg-zinc-900/20 w-full rounded-3xl border border-zinc-900 border-dashed">
-        ยังไม่มีภารกิจที่เปิดให้ทำในขณะนี้
+      <div
+        className="text-black text-center  py-20 bg-white w-1/2  
+        rounded-xl border-[2px] border-black font-jersey font-daruma"
+      >
+        COOMING SOON ...
       </div>
     );
   }
@@ -39,62 +42,92 @@ async function QuestList() {
   const formatThaiDate = (dateString: string | null) => {
     if (!dateString) return "เปิดตลอดเวลา";
     const date = new Date(dateString);
-    return date.toLocaleDateString('th-TH', {
-      day: 'numeric',
-      month: 'short',
-    }) + " " + date.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) + " น.";
+    return (
+      date.toLocaleDateString("th-TH", {
+        day: "numeric",
+        month: "short",
+      }) +
+      " " +
+      date.toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" }) +
+      " น."
+    );
   };
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-8 w-full max-w-6xl mt-8">
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-2xl mx-auto mt-8">
+      {/* 
+        📝 อธิบาย Tailwind (ส่วนตารางภารกิจ):
+        - grid: ใช้ CSS Grid ในการจัดวางกล่อง
+        - grid-cols-1 md:grid-cols-2: มือถือแสดง 1 คอลัมน์, จอใหญ่ (md) แสดง 2 คอลัมน์คู่กัน
+        - gap-8: ระยะห่างระหว่างกล่องภารกิจ
+      */}
       {quests.map((quest, index) => {
         const expiresAt = quest.expires_at ? new Date(quest.expires_at) : null;
-        const isUrgent = expiresAt && (expiresAt.getTime() - new Date().getTime() < 24 * 60 * 60 * 1000);
+        const isUrgent =
+          expiresAt &&
+          expiresAt.getTime() - new Date().getTime() < 24 * 60 * 60 * 1000;
 
         return (
           <div
             key={quest.id || index}
-            className="group relative bg-zinc-900/40 border border-zinc-800 p-8 rounded-[2.5rem] overflow-hidden transition-all hover:border-blue-500/50 hover:bg-zinc-900/60 shadow-2xl"
+            className="group relative bg-white border-[2px] border-black p-8 rounded-[1rem] 
+            overflow-hidden transition-all  shadow-2xl "
           >
+            {/* 
+              📝 อธิบาย Tailwind (การตกแต่งการ์ด):
+              - group: คีย์เวิร์ดบอกว่าตัวนี้คือ 'แม่' เอาไว้สั่งให้ 'ลูก' (เช่น Glow) เปลี่ยนสีตามตอน Hover
+              - bg-zinc-900/40: สีเทาเข้มโปร่งใส 40% (ดูเหมือนกระจก)
+              - hover:border-blue-500/50: เมื่อเอาเมาส์ชี้ ขอบจะกลายเป็นสีฟ้า
+              - transition-all: ให้การเปลี่ยนสีนุ่มนวล ไม่กระตุก
+            */}
+
             {/* Background Glow Effect */}
-            <div className="absolute -right-20 -top-20 w-40 h-40 bg-blue-600/10 blur-[80px] group-hover:bg-blue-600/20 transition-all"></div>
 
             <div className="relative z-10">
               <div className="flex justify-between items-start mb-4">
-                <div className="p-3 bg-blue-600/10 rounded-2xl text-blue-500 mb-4 group-hover:bg-blue-600 group-hover:text-white transition-all duration-500">
-                  <Sparkles size={24} />
-                </div>
-                <span className={`px-4 py-1.5 text-[10px] font-black uppercase tracking-widest rounded-full border ${
-                  quest.type === "daily" 
-                  ? "bg-emerald-500/10 text-emerald-500 border-emerald-500/20 shadow-[0_0_10px_-3px_rgba(16,185,129,0.3)]" 
-                  : "animate-rainbow shadow-lg shadow-indigo-500/20"
-                }`}>
+                <div className="p-3 bg-black rounded-2xl text-blue-500 mb-4 "></div>
+                <span
+                  className={`px-4 py-1.5 text-[10px] font-black uppercase tracking-widest rounded-full border ${
+                    quest.type === "daily"
+                      ? "bg-black text-white border-black shadow-[0_0_10px_-3px_rgba(16,185,129,0.3)] font-thai"
+                      : "animate-rainbow shadow-lg shadow-indigo-500/20 font-thai"
+                  }`}
+                >
                   {quest.type === "daily" ? "Daily Quest" : "Special Quest"}
                 </span>
               </div>
 
-              <h3 className="text-2xl font-black text-white mb-2 group-hover:text-blue-400 transition-colors">
+              {/* group-hover:text-blue-400: ชื่อภารกิจจะเปลี่ยนเป็นสีฟ้าเวลาเราชี้ที่ตัวการ์ดแม่ */}
+              <h3 className="text-[40px] font-black text-[#FF771A] mb-2  font-thai">
                 {quest.title}
               </h3>
-              
-              <p className="text-zinc-500 text-sm mb-8 leading-relaxed line-clamp-2 h-[40px]">
+
+              <p className="text-black text-[15px] mb-8 leading-relaxed line-clamp-none">
                 {quest.description}
               </p>
 
               <div className="flex items-center gap-4 mb-8">
-                <div className="flex items-center gap-2 px-3 py-1.5 bg-black/40 rounded-xl border border-zinc-800">
-                  <Clock size={14} className={isUrgent ? "text-red-500 animate-pulse" : "text-zinc-500"} />
-                  <span className={`text-[11px] font-bold ${isUrgent ? "text-red-400" : "text-zinc-400"}`}>
+                {/* rounded-xl: ทำมุมกล่องให้มนพอประมาณ (น้อยกว่าการ์ดหลัก) */}
+                <div className="flex items-center gap-2 px-3 py-1.5 bg-white rounded-xl border-[2px] border-black">
+                  <Clock
+                    size={14}
+                    className={
+                      isUrgent ? "text-[#DB1A1A] animate-pulse" : "text-black"
+                    }
+                  />
+                  <span
+                    className={`text-[11px] font-bold ${isUrgent ? "text-red-400" : "text-black"}`}
+                  >
                     {formatThaiDate(quest.expires_at)}
                   </span>
                 </div>
-                <div className="flex items-center gap-2 px-3 py-1.5 bg-black/40 rounded-xl border border-zinc-800">
-                  <Trophy size={14} className="text-yellow-500" />
-                  <span className="text-[11px] font-bold text-yellow-500">+{quest.base_points} Points</span>
+                <div className="flex items-center gap-2 px-3 py-1.5 bg-white rounded-xl border-[2px] border-zinc-800">
+                  <Trophy size={14} className="text-black" />
+                  <span className="text-[11px] font-bold text-black">
+                    +{quest.base_points} Points
+                  </span>
                 </div>
               </div>
-
-          
             </div>
           </div>
         );
@@ -106,7 +139,7 @@ async function QuestList() {
 export default async function Page() {
   const cookieStore = await cookies();
   const mqSessionCookie = cookieStore.get("mq-session-v2");
-  
+
   // ตรวจสอบ Role เพื่อทำระบบนำทาง
   let userRole = null;
   if (mqSessionCookie) {
@@ -117,53 +150,88 @@ export default async function Page() {
   const isLoggedIn = !!userRole;
 
   return (
-    <main className="min-h-screen bg-[#050505] text-white flex flex-col items-center p-6 md:p-12 font-sans overflow-hidden">
+    <main className="min-h-screen bg-[#F0F0F0] text-white flex flex-col items-center p-6 md:p-12 font-sans overflow-hidden">
+      {/* 
+        📝 อธิบาย Tailwind (โครงสร้างหน้าหลัก):
+        - min-h-screen: บังคับความสูงขั้นต่ำเท่าหน้าจอ 100vh
+        - flex flex-col items-center: จัดเรียงแนวตั้งและให้อยู่กึ่งกลาง
+        - overflow-hidden: ป้องกันภาพล้นออกนอกจอ (Scrollbar แนวนอน)
+      */}
       {/* Decorative Background */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-[500px] bg-blue-600/5 blur-[120px] pointer-events-none"></div>
 
       {/* 🧭 Header & Nav */}
-      <nav className="w-full max-w-6xl flex justify-between items-center mb-16 relative z-10">
-        <div className="flex items-center gap-2 font-black text-xl italic tracking-tighter text-blue-500">
-           <Sparkles /> MORAL QUEST
-        </div>
+      {/* 
+        📝 อธิบาย Tailwind (Navbar):
+        - max-w-6xl: จำกัดความกว้างไม่ให้แผ่กว้างเกินไปในจอใหญ่
+        - justify-between: แยกโลโก้ไปซ้าย แยกปุ่มไปขวา
+        - z-10: ยกเลเยอร์ให้ลอยอยู่เหนือเอฟเฟกต์พื้นหลัง
+      */}
+      <nav
+        className="w-full max-w-7xl mx-auto flex justify-between items-center px-8 py-4 mb-16 relative z-10 
+      bg-[#FFFFFF] rounded-3xl shadow-sm"
+      >
+        <Link href="/" className="flex items-center gap-2 font-chivo text-[25px]  tracking-tighter text-[#FF771A]">
+          MORAL QUEST
+        </Link>
         <Link
-          href={!isLoggedIn ? "/login" : (userRole === "gm" ? "/gm" : "/user")}
-          className="px-6 py-2 bg-zinc-900 border border-zinc-800 text-white rounded-full font-bold hover:border-blue-500/50 transition-all text-sm shadow-xl"
+          href={!isLoggedIn ? "/login" : userRole === "gm" ? "/gm" : "/user"}
+          className="px-6 py-2 bg-[#FF771A] border-2 border-black text-white rounded-[3px] 
+          inline-flex items-center justify-center hover:border-black transition-all text-[15px] 
+          shadow-[0.15rem_0.15rem_#121212] active:translate-x-[0.2rem] 
+          active:translate-y-[0.2rem] active:shadow-none"
         >
-          {!isLoggedIn ? "เข้าสู่ระบบ" : (userRole === "gm" ? "แดชบอร์ด GM" : "แดชบอร์ดของฉัน")}
+          {!isLoggedIn ? (
+            <span className="font-thai">LOGIN</span> // อังกฤษใช้ Jersey
+          ) : (
+            <span className="font-thai text-[20px] leading-none py-1">
+              {userRole === "gm" ? "แดชบอร์ด GM" : "ดูคะแนน"}
+            </span> // ไทยใช้ IBM Plex และปรับขนาดลดลงเล็กน้อยเพื่อให้ดูสมดุล
+          )}
         </Link>
       </nav>
 
       {/* 🎯 Hero Section */}
+      {/* 
+        📝 อธิบาย Tailwind (ข้อความพาดหัว):
+        - bg-clip-text text-transparent: เทคนิคทำตัวหนังสือสี Gradient (ไล่สี)
+        - bg-gradient-to-r: ไล่สีจากซ้ายไปขวา
+        - tracking-tighter: บีบตัวอักษรให้ชิดกัน (ดูเป็นสไตล์ Gaming/Modern)
+      */}
       <div className="max-w-3xl text-center mb-12 relative z-10">
-        <div className="inline-flex items-center gap-2 px-3 py-1 bg-blue-500/10 border border-blue-500/20 rounded-full text-[10px] font-black text-blue-500 uppercase tracking-[0.2em] mb-6">
-          <span className="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></span>
-          Open Quests Available
-        </div>
-        <h1 className="text-5xl md:text-7xl font-black mb-6 leading-tight tracking-tighter">
-          สำรวจภารกิจ <br /> 
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-indigo-600">
-             แห่งความดี
-          </span>
+        <h1 className="text-5xl md:text-7xl text-[#081A2E] mb-6 leading-tight tracking-tighter font-thai">
+          ยินดีต้อนรับสู่ <br />
+          <span className="text-[#081A2E]">MORAL QUEST</span>
         </h1>
-        <p className="text-zinc-500 text-lg md:text-xl font-medium max-w-xl mx-auto leading-relaxed">
-          เลือกทำภารกิจที่คุณสนใจ และส่งหลักฐานเพื่อสะสมแต้มความดี <br />
-          ก้าวสู่การเป็นยอดผู้กล้าใน Moral Quest!
+        <p className="text-[#081A2E] text-lg md:text-xl font-medium max-w-xl mx-auto leading-relaxed font-thai">
+          สามารถดูภารกิจได้ที่หน้านี้ <br />
         </p>
       </div>
 
       {/* 🏆 Quest Grid */}
-      <Suspense fallback={
-        <div className="flex flex-col items-center gap-4 mt-20">
-          <div className="w-12 h-12 border-4 border-blue-500/20 border-t-blue-500 rounded-full animate-spin"></div>
-          <p className="text-zinc-500 font-bold animate-pulse uppercase tracking-widest text-xs">กำลังเรียกข้อมูลภารกิจ...</p>
-        </div>
-      }>
+      <Suspense
+        fallback={
+          <div className="flex flex-col items-center gap-4 mt-20">
+            <div className="w-12 h-12 border-4 border-blue-500/20 border-t-blue-500 rounded-full animate-spin"></div>
+            <p className="text-zinc-500 font-bold animate-pulse uppercase tracking-widest text-xs font-thai">
+              กำลังเรียกข้อมูลภารกิจ ...
+            </p>
+          </div>
+        }
+      >
         <QuestList />
       </Suspense>
 
-      <footer className="mt-32 text-zinc-700 text-[10px] font-black uppercase tracking-[0.3em]">
-        Moral Quest Project &copy; 2026
+      <footer className="mt-40 pb-5 flex flex-col items-center gap-5">
+        <p className="font-chivo text-zinc-400 text-[6px] italic">
+          VERSION 0.1.0
+        </p>
+        <div
+          className="text-zinc-400 text-[5px] font-black uppercase tracking-[0.5em] opacity-50 
+          hover:opacity-100 transition-opacity duration-500 font-chivo"
+        >
+          Moral Quest Project &copy; 2026
+        </div>
       </footer>
     </main>
   );

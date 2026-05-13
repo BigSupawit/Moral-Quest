@@ -57,6 +57,13 @@ export default {
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
       },
+      fontFamily: {
+        // อัปเดตบรรทัดนี้ให้ตรงกับชื่อใหม่ที่คุณตั้งใน layout.tsx
+        thai: ["var(--font-mitr-plex)", "sans-serif"], 
+        jersey: ["var(--font-jersey)", "var(--font-mitr-plex)", "sans-serif"],
+        chivo: ["var(--font-caprasimo)", "serif"],
+        daruma: ["var(--font-daruma)", "serif"],
+      },
     },
   },
   plugins: [require("tailwindcss-animate")],

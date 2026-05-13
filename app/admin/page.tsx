@@ -62,6 +62,11 @@ export default async function AdminDashboard() {
 
   return (
     <div className="min-h-screen bg-[#050505] text-zinc-100 p-6 md:p-10">
+      {/* 
+        📝 อธิบาย Tailwind (โครงสร้างหลัก):
+        - bg-[#050505]: พื้นหลังสีดำเข้มพิเศษ
+        - p-6 md:p-10: ระยะห่างขอบ 6 (มือถือ) และ 10 (หน้าจอคอม)
+      */}
       {/* 🧭 Header */}
       <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-10">
         <div>
@@ -88,8 +93,14 @@ export default async function AdminDashboard() {
       </div>
 
       {/* 📊 Main Stats Grid */}
+      {/* 
+        📝 อธิบาย Tailwind (ตารางสถิติ):
+        - lg:grid-cols-4: บนจอคอมใหญ่จะแบ่งเป็น 4 คอลัมน์เท่าๆ กัน
+        - gap-6: ช่องว่างระหว่างกล่องสถิติ
+      */}
       <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
         <div className="bg-zinc-900/50 border border-zinc-800 p-6 rounded-[2rem] relative overflow-hidden group">
+          {/* absolute -right-4 -top-4: วางไอคอนขนาดใหญ่ไว้มุมขวาบนแบบกินขอบออกไปเล็กน้อย */}
           <div className="absolute -right-4 -top-4 text-blue-500/10 group-hover:scale-110 transition-transform duration-500">
             <Star size={120} />
           </div>
