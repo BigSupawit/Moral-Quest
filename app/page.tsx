@@ -201,7 +201,7 @@ export default async function Page() {
       <div className="max-w-3xl text-center mb-12 relative z-10">
         <h1 className="text-5xl md:text-7xl text-[#081A2E] mb-6 leading-tight tracking-tighter font-thai">
           ยินดีต้อนรับสู่ <br />
-          <span className="text-[#081A2E]">MORAL QUEST</span>
+          <span className="text-[#081A2E] text-[#FF771A]">MORAL QUEST</span>
         </h1>
         <p className="text-[#081A2E] text-lg md:text-xl font-medium max-w-xl mx-auto leading-relaxed font-thai">
           สามารถดูภารกิจได้ที่หน้านี้ <br />
