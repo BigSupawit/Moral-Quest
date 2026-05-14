@@ -30,8 +30,8 @@ function MainContent() {
       <div className="animate-in flex-1 flex flex-col gap-6 w-full max-w-md bg-white p-8 rounded-2xl shadow-2xl border border-gray-100 mt-4 md:mt-10">
         <form action={formAction} className="flex flex-col gap-6">
           <div className="text-center">
-            <h1 className="text-3xl font-extrabold text-gray-900 font-thai">
-              สร้างบัญชีใหม่
+            <h1 className="text-3xl font-extrabold text-[#54A1FC] font-daruma">
+              Create Account
             </h1>
             <p className="text-gray-500 mt-2 text-sm font-thai">
               เพื่อเข้าร่วมกิจกรรม Moral Quest
@@ -45,7 +45,7 @@ function MainContent() {
                 className="text-sm font-thai text-gray-700 flex items-center gap-2"
                 htmlFor="studentname"
               >
-                <User size={16} className="text-[#AB60B2]" /> ตั้งชื่อบัญชี
+                <User size={16} className="text-[#54A1FC]" /> ตั้งชื่อบัญชี
                 (Username)
               </label>
               <input
@@ -66,7 +66,7 @@ function MainContent() {
                 className="text-sm font-thai text-gray-700 flex items-center gap-2"
                 htmlFor="studentid"
               >
-                <Lock size={16} className="text-[#AB60B2]" /> สร้างรหัสผ่าน
+                <Lock size={16} className="text-[#54A1FC]" /> สร้างรหัสผ่าน
                 (Password)
               </label>
               <div className="relative">
@@ -75,7 +75,7 @@ function MainContent() {
                   id="studentid"
                   className="w-full rounded-lg px-4 py-3 bg-gray-50 border border-black focus:ring-2 focus:ring-black focus:bg-white outline-none transition-all text-black"
                   name="studentid"
-                  placeholder="รหัสผ่านที่คุณจำได้"
+                  placeholder="รหัสผ่านที่นักเรียนจำได้"
                   required
                 />
               </div>
@@ -107,7 +107,7 @@ function MainContent() {
                 className="text-sm font-thai text-gray-700 flex items-center gap-2"
                 htmlFor="studentfullname"
               >
-                <UserCircle size={16} className="text-[#AB60B2] " />{" "}
+                <UserCircle size={16} className="text-[#54A1FC] " />{" "}
                 ชื่อ-นามสกุลจริง
               </label>
               <input
@@ -125,7 +125,7 @@ function MainContent() {
                   className="text-sm font-thai text-gray-700 flex items-center gap-2"
                   htmlFor="grade"
                 >
-                  <School size={16} className="text-[#AB60B2]" /> ระดับชั้น
+                  <School size={16} className="text-[#54A1FC]" /> ระดับชั้น
                 </label>
                 <select
                   id="grade"
@@ -162,7 +162,7 @@ function MainContent() {
                   className="text-sm font-thai text-gray-700 flex items-center gap-2"
                   htmlFor="guildname"
                 >
-                  <Users size={16} className="text-[#AB60B2]" /> ชื่อกิลด์/ทีม
+                  <Users size={16} className="text-[#54A1FC]" /> ชื่อกิลด์/ทีม
                 </label>
                 <input
                   id="guildname"
@@ -177,7 +177,7 @@ function MainContent() {
             <button
               type="submit"
               disabled={isPending}
-              className="bg-[#AB60B2] text-white py-4 rounded-xl mt-4 hover:bg-[#E1B71E] active:scale-[0.98] disabled:bg-gray-300 disabled:scale-100 transition-all font-thai shadow-lg shadow-blue-100"
+              className="bg-[#54A1FC] text-white py-4 rounded-xl mt-4  active:scale-[0.98] disabled:bg-[#FFA5DA] disabled:scale-100 transition-all font-thai shadow-lg shadow-blue-100"
             >
               {isPending ? "กำลังบันทึกข้อมูล..." : "สมัครสมาชิกเลย"}
             </button>
@@ -200,7 +200,7 @@ function MainContent() {
               มีบัญชีอยู่แล้ว?{" "}
               <a
                 href="/login"
-                className="text-[#AB60B2] hover:text-[#E1B71E] font-thai transition-colors underline underline-offset-4"
+                className="text-[#54A1FC] hover:text-[#FFA5DA] font-thai transition-colors underline underline-offset-4"
               >
                 เข้าสู่ระบบ
               </a>

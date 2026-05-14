@@ -32,7 +32,7 @@ async function QuestList() {
     return (
       <div
         className="text-black text-center  py-20 bg-white w-1/2  
-        rounded-xl border-[2px] border-black font-jersey font-daruma"
+        rounded-xl border-[2px] border-black font-daruma"
       >
         COOMING SOON ...
       </div>
@@ -98,7 +98,7 @@ async function QuestList() {
               </div>
 
               {/* group-hover:text-blue-400: ชื่อภารกิจจะเปลี่ยนเป็นสีฟ้าเวลาเราชี้ที่ตัวการ์ดแม่ */}
-              <h3 className="text-[40px] font-black text-[#AB60B2] mb-2  font-thai">
+              <h3 className="text-[30px] font-black text-[#54A1FC] mb-3  font-thai">
                 {quest.title}
               </h3>
 
@@ -171,13 +171,14 @@ export default async function Page() {
         className="w-full max-w-7xl mx-auto flex justify-between items-center px-8 py-4 mb-16 relative z-10 
       bg-[#FFFFFF] rounded-3xl shadow-sm"
       >
-        <Link href="/" className="flex items-center gap-2 font-chivo text-[30px]  hover:text-[#E1B71E] tracking-tighter text-[#AB60B2]">
+        <Link href="/" className="flex items-center gap-2 font-daruma text-[40px]  
+        hover:text-[#54A1FC] tracking-tighter text-[#FFA5DA]">
           MORAL QUEST
         </Link>
         <Link
           href={!isLoggedIn ? "/login" : userRole === "gm" ? "/gm" : "/user"}
-          className="px-6 py-2 bg-[#E1B71E] border-2 border-black text-black rounded-[3px] 
-          inline-flex items-center justify-center hover:border-black transition-all text-[15px] 
+          className="px-6 py-2 bg-[#54A1FC] border-2 border-black text-white rounded-[3px] 
+          inline-flex items-center justify-center hover:border-black  hover:bg-[#FFA5DA] transition-all text-[15px] 
           shadow-[0.15rem_0.15rem_#121212] active:translate-x-[0.2rem] 
           active:translate-y-[0.2rem] active:shadow-none"
         >
@@ -201,8 +202,8 @@ export default async function Page() {
       <div className="max-w-3xl text-center mb-12 relative z-10">
         <h1 className="text-5xl md:text-7xl text-[#081A2E] mb-6 leading-tight tracking-tighter font-thai">
           ยินดีต้อนรับสู่ <br />
-          <span className="text-[#AB60B2]">MORAL </span>
-          <span className="text-[#E1B71E]">QUEST</span>
+          <span className="text-[#FFA5DA] font-daruma">MORAL </span>
+          <span className="text-[#54A1FC] font-daruma">QUEST</span>
         </h1>
         <p className="text-[#081A2E] text-lg md:text-xl font-medium max-w-xl mx-auto leading-relaxed font-thai">
           by Mettawittaya School

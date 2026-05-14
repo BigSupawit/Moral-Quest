@@ -47,14 +47,14 @@ function LoginForm() {
         href="/" 
         className="flex items-center gap-2 text-black  transition-colors mb-6 w-fit text-sm font-thai group"
       >
-        <div className="p-2 bg-[#AB60B2] hover:bg-[#E1B71E] rounded-full shadow-sm group-hover:shadow-md transition-all">
+        <div className="p-2 bg-[#54A1FC] hover:bg-[#FFA5DA] rounded-full shadow-sm group-hover:shadow-md transition-all">
           <ChevronLeft size={16} />
         </div>
         กลับสู่หน้าหลัก
       </Link>
 
       <div className="bg-[white] p-8 rounded-3xl shadow-2xl border-[2px] border-black">
-        <h1 className="text-2xl font-black text-center mb-2 text-black tracking-tight font-thai">Moral Quest Login</h1>
+        <h1 className="text-[30px] font-[#FFA5DA] text-center mb-2 text-[#54A1FC] tracking-tight font-daruma">Moral Quest Login</h1>
         <h6 className="text-[10px] font-black font-thai text-center mb-8 text-black uppercase tracking-[0.1em]"></h6>
 
         {/* แสดงข้อความแจ้งเตือนจากระบบ (ถ้ามี) */}
@@ -81,6 +81,7 @@ function LoginForm() {
           <div className="flex flex-col gap-2">
             <label className="text-gray-700 font-thai text-xs uppercase tracking-wider" htmlFor="studentId">รหัสผ่าน (Password)</label>
             <input
+              
               id="studentId"
               type={showPassword ? "text" : "password"}
               placeholder=""
@@ -91,6 +92,7 @@ function LoginForm() {
             />
             <div className="flex items-center gap-2 mt-1">
               <input
+                
                 type="checkbox"
                 id="show-password-login"
                 className="w-4 h-4 rounded border-black text-black focus:ring-black cursor-pointer"
@@ -115,8 +117,8 @@ function LoginForm() {
           <button
             type="submit"
             disabled={isLoading}
-            className="bg-[#AB60B2] text-white py-4 rounded-2xl mt-4 hover:bg-[#E1B71E] hover:text-black active:scale-[0.98] 
-            transition-all disabled:bg-gray-400 font-thai text-sm uppercase tracking-widest shadow-lg shadow-blue-100"
+            className="bg-[#54A1FC] text-white py-4 rounded-2xl mt-4  hover:text-white active:scale-[0.98] 
+            transition-all disabled:bg-[#FFA5DA] font-thai text-sm uppercase tracking-widest shadow-lg shadow-blue-100"
           >
             {isLoading ? "กำลังตรวจสอบข้อมูล..." : "เข้าสู่ระบบ"}
           </button>
@@ -126,7 +128,7 @@ function LoginForm() {
               ยังไม่มีบัญชีใช่ไหม?{" "}
               <a
                 href="/register"
-                className="text-[#AB60B2] hover:text-[#E1B71E] font-thai transition-colors underline underline-offset-4"
+                className="text-[#54A1FC] hover:text-[#FFA5DA] font-thai transition-colors underline underline-offset-4"
               >
                 สมัครสมาชิกที่นี่
               </a> 

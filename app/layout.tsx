@@ -1,4 +1,4 @@
-import { Jersey_10, Mitr, Sixtyfour,IBM_Plex_Sans_Thai_Looped, Darumadrop_One, Caprasimo } from "next/font/google";
+import { Jersey_10, Mitr, Sixtyfour,IBM_Plex_Sans_Thai_Looped, Darumadrop_One } from "next/font/google";
 import "./globals.css";
 
 const jersey10 = IBM_Plex_Sans_Thai_Looped({
@@ -14,7 +14,7 @@ const Mitrthai = Mitr({
   variable: "--font-mitr-plex", // ตั้งชื่อตัวแปร CSS
 });
 
-const chivo = Caprasimo ({
+const chivo = Sixtyfour ({
   weight: "400",
   subsets: ["latin"],
   variable: "--font-caprasimo"
