@@ -9,6 +9,7 @@ import Link from "next/link";
 function LoginForm() {
   const [studentName, setStudentName] = useState("");
   const [studentId, setStudentId] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
@@ -44,17 +45,17 @@ function LoginForm() {
       {/* 🏠 ปุ่มกลับหน้าหลักด้านบนการ์ด */}
       <Link 
         href="/" 
-        className="flex items-center gap-2 text-gray-500 hover:text-blue-600 transition-colors mb-6 w-fit text-sm font-bold group"
+        className="flex items-center gap-2 text-black  transition-colors mb-6 w-fit text-sm font-thai group"
       >
-        <div className="p-2 bg-white rounded-full shadow-sm group-hover:shadow-md transition-all">
+        <div className="p-2 bg-[#AB60B2] hover:bg-[#E1B71E] rounded-full shadow-sm group-hover:shadow-md transition-all">
           <ChevronLeft size={16} />
         </div>
         กลับสู่หน้าหลัก
       </Link>
 
-      <div className="bg-white p-8 rounded-3xl shadow-2xl border border-gray-100">
-        <h1 className="text-2xl font-black text-center mb-2 text-gray-800 tracking-tight">Moral Quest Login</h1>
-        <h6 className="text-[10px] font-black text-center mb-8 text-gray-400 uppercase tracking-[0.2em]">ระบบจัดการภารกิจคุณธรรม</h6>
+      <div className="bg-[white] p-8 rounded-3xl shadow-2xl border-[2px] border-black">
+        <h1 className="text-2xl font-black text-center mb-2 text-black tracking-tight font-thai">Moral Quest Login</h1>
+        <h6 className="text-[10px] font-black font-thai text-center mb-8 text-black uppercase tracking-[0.1em]"></h6>
 
         {/* แสดงข้อความแจ้งเตือนจากระบบ (ถ้ามี) */}
         {message === "unauthorized" && (
@@ -65,12 +66,12 @@ function LoginForm() {
         
         <form onSubmit={handleLogin} className="flex flex-col gap-5">
           <div className="flex flex-col gap-2">
-            <label className="text-gray-700 font-bold text-xs uppercase tracking-wider" htmlFor="studentName">ชื่อบัญชี (Username)</label>
+            <label className="text-gray-700 font-thai text-xs uppercase tracking-wider" htmlFor="studentName">ชื่อบัญชี (Username)</label>
             <input
               id="studentName"
               type="text"
-              placeholder="ใส่ชื่อบัญชีของคุณ"
-              className="rounded-xl px-4 py-3.5 bg-gray-50 border border-gray-100 focus:ring-2 focus:ring-blue-500 focus:bg-white outline-none transition-all text-black font-medium"
+              placeholder=""
+              className="rounded-xl px-4 py-3.5 bg-gray-50 border border-black focus:ring-2 focus:ring-black focus:bg-white outline-none transition-all text-black font-medium"
               value={studentName}
               onChange={(e) => setStudentName(e.target.value)}
               required
@@ -78,16 +79,31 @@ function LoginForm() {
           </div>
 
           <div className="flex flex-col gap-2">
-            <label className="text-gray-700 font-bold text-xs uppercase tracking-wider" htmlFor="studentId">รหัสผ่าน (Password)</label>
+            <label className="text-gray-700 font-thai text-xs uppercase tracking-wider" htmlFor="studentId">รหัสผ่าน (Password)</label>
             <input
               id="studentId"
-              //type="password"
-              placeholder="ใส่รหัสผ่านของคุณ"
-              className="rounded-xl px-4 py-3.5 bg-gray-50 border border-gray-100 focus:ring-2 focus:ring-blue-500 focus:bg-white outline-none transition-all text-black font-medium"
+              type={showPassword ? "text" : "password"}
+              placeholder=""
+              className="w-full rounded-xl px-4 py-3.5 bg-gray-50 border border-black focus:ring-2 focus:ring-black focus:bg-white outline-none transition-all text-black font-medium"
               value={studentId}
               onChange={(e) => setStudentId(e.target.value)}
               required
             />
+            <div className="flex items-center gap-2 mt-1">
+              <input
+                type="checkbox"
+                id="show-password-login"
+                className="w-4 h-4 rounded border-black text-black focus:ring-black cursor-pointer"
+                checked={showPassword}
+                onChange={() => setShowPassword(!showPassword)}
+              />
+              <label
+                htmlFor="show-password-login"
+                className="text-xs font-thai text-gray-500 cursor-pointer select-none"
+              >
+                แสดงรหัสผ่าน
+              </label>
+            </div>
           </div>
 
           {error && (
@@ -99,17 +115,18 @@ function LoginForm() {
           <button
             type="submit"
             disabled={isLoading}
-            className="bg-blue-600 text-white py-4 rounded-2xl mt-4 hover:bg-blue-700 active:scale-[0.98] transition-all disabled:bg-gray-400 font-black text-sm uppercase tracking-widest shadow-lg shadow-blue-100"
+            className="bg-[#AB60B2] text-white py-4 rounded-2xl mt-4 hover:bg-[#E1B71E] hover:text-black active:scale-[0.98] 
+            transition-all disabled:bg-gray-400 font-thai text-sm uppercase tracking-widest shadow-lg shadow-blue-100"
           >
             {isLoading ? "กำลังตรวจสอบข้อมูล..." : "เข้าสู่ระบบ"}
           </button>
 
           <div className="text-center mt-6 pt-6 border-t border-gray-50">
-            <p className="text-sm text-gray-500 font-medium">
+            <p className="text-sm text-gray-500 font-thai">
               ยังไม่มีบัญชีใช่ไหม?{" "}
               <a
                 href="/register"
-                className="text-blue-600 hover:text-blue-800 font-bold transition-colors underline underline-offset-4"
+                className="text-[#AB60B2] hover:text-[#E1B71E] font-thai transition-colors underline underline-offset-4"
               >
                 สมัครสมาชิกที่นี่
               </a> 
@@ -123,7 +140,7 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <main className="min-h-screen flex items-center justify-center bg-[#fdfdfd] p-6 font-sans">
+    <main className="min-h-screen flex items-center justify-center bg-[#F0F0F0] p-6 font-sans">
       <Suspense fallback={<div className="text-gray-400 animate-pulse font-bold uppercase tracking-widest text-xs">กำลังเตรียมหน้า Login...</div>}>
         <LoginForm />
       </Suspense>

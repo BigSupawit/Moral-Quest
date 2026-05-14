@@ -98,11 +98,11 @@ async function QuestList() {
               </div>
 
               {/* group-hover:text-blue-400: ชื่อภารกิจจะเปลี่ยนเป็นสีฟ้าเวลาเราชี้ที่ตัวการ์ดแม่ */}
-              <h3 className="text-[40px] font-black text-[#FF771A] mb-2  font-thai">
+              <h3 className="text-[40px] font-black text-[#AB60B2] mb-2  font-thai">
                 {quest.title}
               </h3>
 
-              <p className="text-black text-[15px] mb-8 leading-relaxed line-clamp-none">
+              <p className="text-black text-[15px] mb-8 font-jersey leading-relaxed line-clamp-none">
                 {quest.description}
               </p>
 
@@ -171,12 +171,12 @@ export default async function Page() {
         className="w-full max-w-7xl mx-auto flex justify-between items-center px-8 py-4 mb-16 relative z-10 
       bg-[#FFFFFF] rounded-3xl shadow-sm"
       >
-        <Link href="/" className="flex items-center gap-2 font-chivo text-[25px]  tracking-tighter text-[#FF771A]">
+        <Link href="/" className="flex items-center gap-2 font-chivo text-[30px]  hover:text-[#E1B71E] tracking-tighter text-[#AB60B2]">
           MORAL QUEST
         </Link>
         <Link
           href={!isLoggedIn ? "/login" : userRole === "gm" ? "/gm" : "/user"}
-          className="px-6 py-2 bg-[#FF771A] border-2 border-black text-white rounded-[3px] 
+          className="px-6 py-2 bg-[#E1B71E] border-2 border-black text-black rounded-[3px] 
           inline-flex items-center justify-center hover:border-black transition-all text-[15px] 
           shadow-[0.15rem_0.15rem_#121212] active:translate-x-[0.2rem] 
           active:translate-y-[0.2rem] active:shadow-none"
@@ -201,10 +201,12 @@ export default async function Page() {
       <div className="max-w-3xl text-center mb-12 relative z-10">
         <h1 className="text-5xl md:text-7xl text-[#081A2E] mb-6 leading-tight tracking-tighter font-thai">
           ยินดีต้อนรับสู่ <br />
-          <span className="text-[#081A2E] text-[#FF771A]">MORAL QUEST</span>
+          <span className="text-[#AB60B2]">MORAL </span>
+          <span className="text-[#E1B71E]">QUEST</span>
         </h1>
         <p className="text-[#081A2E] text-lg md:text-xl font-medium max-w-xl mx-auto leading-relaxed font-thai">
-          สามารถดูภารกิจได้ที่หน้านี้ <br />
+          by Mettawittaya School
+          <br /> สามารถดูภารกิจได้ที่หน้านี้
         </p>
       </div>
 
