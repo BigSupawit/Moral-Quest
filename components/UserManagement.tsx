@@ -108,7 +108,7 @@ export default function UserManagement() {
   const getRankStyle = (rank: number) => {
     if (rank === 1) return {
       container: "bg-gradient-to-r from-yellow-500/20 to-transparent border-yellow-500/50 shadow-[0_0_15px_-5px_rgba(234,179,8,0.3)]",
-      icon: <Crown className="text-yellow-500 fill-yellow-500" size={24} />,
+      icon: <Crown className="text-yellow-500 fill-yellow-100" size={24} />,
       rankText: "text-yellow-500 font-black text-2xl"
     };
     if (rank === 2) return {
@@ -117,62 +117,63 @@ export default function UserManagement() {
       rankText: "text-gray-400 font-bold text-xl"
     };
     if (rank === 3) return {
-      container: "bg-gradient-to-r from-amber-600/20 to-transparent border-amber-600/50",
+      container: "bg-gradient-to-r from-amber-600/40 to-transparent border-amber-600/50",
       icon: <Medal className="text-amber-600 fill-amber-600" size={24} />,
       rankText: "text-amber-600 font-bold text-xl"
     };
     return {
-      container: "bg-zinc-900/50 border-zinc-800 hover:border-zinc-700",
-      icon: <Star className="text-zinc-600" size={20} />,
-      rankText: "text-zinc-400 font-medium text-lg"
+      container: "bg-[#DDD9] border-zinc-500 hover:border-zinc-1",
+      icon: <Star className="text-black" size={20} />,
+      rankText: "text-black font-daruma text-lg"
     };
   };
 
   return (
     <div className="w-full flex flex-col gap-8 opacity-100">
       {/* 📱 Tab Switcher - Mobile Optimized */}
-      <div className="flex p-1.5 bg-zinc-900 border border-zinc-800 rounded-2xl max-w-md mx-auto w-full shadow-2xl">
+      <div className="flex p-1.5 bg-[#FDF9F2] rounded-2xl max-w-md mx-auto w-full ">
         <button
           onClick={() => setActiveTab("individual")}
-          className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-bold transition-all ${
+          className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-thai transition-all ${
             activeTab === "individual"
-              ? "bg-blue-600 text-white shadow-lg shadow-blue-900/40"
-              : "text-zinc-500 hover:text-white"
+              ? "bg-[#346739] text-white"
+              : "text-black"
           }`}
         >
           <User size={18} />
-          ผู้กล้าเดี่ยว
+          อันดับนักเรียน
         </button>
         <button
           onClick={() => setActiveTab("guild")}
-          className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-bold transition-all ${
+          className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-thai transition-all ${
             activeTab === "guild"
-              ? "bg-blue-600 text-white shadow-lg shadow-blue-900/40"
-              : "text-zinc-500 hover:text-white"
+              ? "bg-[#346739] text-white"
+              : "text-black"
           }`}
         >
           <Shield size={18} />
-          กิลด์รวม
+          คะแนนกิลด์
         </button>
       </div>
 
       {/* 🔍 Search Bar - Only show on Individual Tab */}
       {activeTab === "individual" && (
         <div className="relative group max-w-2xl mx-auto w-full">
-          <div className="absolute inset-0 bg-blue-500/10 blur-xl opacity-0 group-focus-within:opacity-100 transition-opacity rounded-full"></div>
-          <div className="relative flex gap-3 p-1 bg-zinc-900 border border-zinc-800 rounded-full items-center pl-6 pr-2 shadow-2xl">
-            <Search className="text-zinc-500" size={20} />
+          <div className="absolute inset-0  blur-xl opacity-0 group-focus-within:opacity-100 transition-opacity rounded-full"></div>
+          <div className="relative flex gap-2 md:gap-3 p-1 bg-[#FDF9F2] border border-zinc-300 rounded-full items-center px-3 md:pl-6 md:pr-2 shadow-xl">
+            <Search className="text-zinc-500 shrink-0" size={20} />
             <input
-              className="flex-1 bg-transparent border-none outline-none text-white placeholder:text-zinc-600 py-3"
+              className="flex-1 bg-transparent border-none font-thai outline-none text-black placeholder:text-zinc-600 py-3"
               type="text"
-              placeholder="ค้นหาชื่อผู้กล้า..."
+              placeholder="ค้นหาชื่อ..."
               value={search}
               onChange={handleSearchChange}
               onKeyDown={(e) => e.key === 'Enter' && searchUser()}
             />
             <button 
               onClick={searchUser}
-              className="bg-blue-600 hover:bg-blue-500 text-white px-6 py-2 rounded-full font-bold text-sm transition-all active:scale-95 shadow-lg shadow-blue-900/20"
+              className="bg-[#004250] text-white px-4 md:px-6 py-2 rounded-full 
+              font-thai text-xs md:text-sm transition-all active:scale-95 shrink-0"
             >
               ค้นหา
             </button>
@@ -182,7 +183,7 @@ export default function UserManagement() {
 
       <div className="flex items-center gap-3 mb-2">
         <Trophy className="text-yellow-500" size={28} />
-        <h2 className="text-2xl font-black text-white tracking-wider uppercase">
+        <h2 className="text-2xl font-black text-[#004250] tracking-wider uppercase">
           {activeTab === "individual" ? "Hall of Fame" : "Guild Ranking"}
         </h2>
         <div className="h-px flex-1 bg-gradient-to-r from-zinc-800 to-transparent"></div>
@@ -191,16 +192,16 @@ export default function UserManagement() {
       {/* 🏆 Leaderboard Cards */}
       <main className="flex-1 flex flex-col gap-3 min-h-[500px]">
         {isLoading ? (
-          <div className="flex-1 flex flex-col items-center justify-center gap-4 text-zinc-500">
-            <div className="w-12 h-12 border-4 border-blue-500/20 border-t-blue-500 rounded-full animate-spin"></div>
-            <p className="animate-pulse">กำลังเรียกข้อมูล...</p>
+          <div className="flex-1 flex flex-col items-center justify-center gap-4 text-black">
+            <div className="w-12 h-12 border-4 border-blue-500/20 border-t-blue-500  rounded-full animate-spin"></div>
+            <p className="animate-pulse font-thai ">กำลังเรียกข้อมูล...</p>
           </div>
         ) : (
           <>
             {activeTab === "individual" ? (
               <>
                 {users.length === 0 ? (
-                  <div className="text-center py-20 text-zinc-600 italic">ไม่พบคะแนนของผู้กล้าในขณะนี้</div>
+                  <div className="text-center py-20 text-zinc-600 font-black">ไม่พบคะแนนของนักเรียนในขณะนี้</div>
                 ) : (
                   users.map((user: any, index: number) => {
                     const currentRank = (page - 1) * itemsPerPage + index + 1;
@@ -216,38 +217,33 @@ export default function UserManagement() {
                           <div className="mt-1">{style.icon}</div>
                         </div>
 
-                        {/* Avatar Placeholder */}
-                        <div className="w-12 h-12 rounded-full bg-zinc-800 flex items-center justify-center border border-zinc-700 text-zinc-400 group-hover:border-blue-500/50 transition-colors">
-                          <User size={24} />
-                        </div>
-
+            
+                
                         {/* Info Section */}
                         <div className="flex-1 flex flex-col md:flex-row md:items-center justify-between gap-2">
                           <div>
-                            <div className="text-white font-bold text-lg group-hover:text-blue-400 transition-colors">
+                            <div className="text-black font-thai text-lg transition-colors">
                               {user.student_fullname}
                             </div>
-                            <div className="text-zinc-500 text-xs flex items-center gap-2">
-                              <span className="bg-zinc-800 px-2 py-0.5 rounded text-[10px] border border-zinc-700 uppercase tracking-tighter text-zinc-400">
+                            <div className="text-black text-xs flex items-center gap-2">
+                              <span className="bg-zinc-800 px-2 py-0.5 rounded font-thai text-[10px] border border-zinc-700 uppercase tracking-tighter text-white">
                                 {user.guild_name || "ไม่มีสังกัด"}
                               </span>
                               <span>•</span>
-                              <span>มัธยมศึกษาปีที่ {user.grade || "-"}</span>
+                              <span className="font-thai">ระดับชั้น {user.grade || "-"}</span>
                             </div>
                           </div>
 
                           {/* Points Section */}
                           <div className="flex items-center gap-4">
                             <div className="text-right">
-                              <div className="text-blue-400 font-black text-2xl tracking-tighter">
+                              <div className="text-[#DA0037] font-black text-2xl tracking-tighter">
                                 {user.personal_points ?? 0}
                               </div>
-                              <div className="text-[10px] text-zinc-600 uppercase font-bold tracking-widest leading-none">Moral Points</div>
+                              <div className="text-[10px] text-black uppercase font-daruma tracking-widest leading-none">Points</div>
                             </div>
                             <div className="h-10 w-px bg-zinc-800 hidden md:block"></div>
-                            <button className="hidden md:flex bg-zinc-800 hover:bg-zinc-700 text-zinc-400 p-2 rounded-lg border border-zinc-700 transition-colors">
-                               <ChevronRight size={18} />
-                            </button>
+                          
                           </div>
                         </div>
                       </div>
@@ -275,35 +271,27 @@ export default function UserManagement() {
                           <div className="mt-1">{style.icon}</div>
                         </div>
 
-                        {/* Guild Icon Placeholder */}
-                        <div className="w-12 h-12 rounded-full bg-blue-600/10 flex items-center justify-center border border-blue-500/20 text-blue-500 group-hover:bg-blue-600 group-hover:text-white transition-all">
-                          <Shield size={24} />
-                        </div>
-
                         {/* Info Section */}
                         <div className="flex-1 flex flex-col md:flex-row md:items-center justify-between gap-2">
                           <div>
-                            <div className="text-white font-bold text-xl group-hover:text-blue-400 transition-colors uppercase tracking-wider">
+                            <div className="text-black font-bold text-xl transition-colors uppercase tracking-wider">
                               {guild.guild_name}
                             </div>
                             <div className="text-zinc-500 text-xs flex items-center gap-2">
-                              <Users size={12} className="text-zinc-600" />
-                              <span className="text-zinc-400">สมาชิก {guild.member_count} ท่าน</span>
+                              <Users size={12} className="text-black" />
+                              <span className="text-black">สมาชิก {guild.member_count} คน</span>
                             </div>
                           </div>
 
                           {/* Points Section */}
                           <div className="flex items-center gap-4">
                             <div className="text-right">
-                              <div className="text-blue-400 font-black text-2xl tracking-tighter">
+                              <div className="text-[#DA0037] font-black text-2xl tracking-tighter">
                                 {guild.total_points ?? 0}
                               </div>
-                              <div className="text-[10px] text-zinc-600 uppercase font-bold tracking-widest leading-none text-right">Guild Total Score</div>
+                              <div className="text-[10px] text-black uppercase font-daruma tracking-widest leading-none text-right">Guild Total Score</div>
                             </div>
                             <div className="h-10 w-px bg-zinc-800 hidden md:block"></div>
-                            <button className="hidden md:flex bg-zinc-800 hover:bg-zinc-700 text-zinc-400 p-2 rounded-lg border border-zinc-700 transition-colors">
-                               <ChevronRight size={18} />
-                            </button>
                           </div>
                         </div>
                       </div>
@@ -319,26 +307,28 @@ export default function UserManagement() {
       {/* 📄 Pagination - Only show on Individual Tab */}
       {activeTab === "individual" && (
         <div className="mt-8 flex flex-col md:flex-row items-center justify-between gap-6 border-t border-zinc-900 pt-8">
-          <div className="text-sm text-zinc-500 flex items-center gap-2">
-            แสดงหน้า <span className="text-white font-bold">{page}</span> จาก <span className="text-white font-bold">{totalPages}</span>
-            <span className="mx-2 text-zinc-800">|</span>
-            <span className="italic text-zinc-600">ผู้กล้าทั้งหมด {numberOfUsers} คน</span>
+          <div className="text-sm font-thai text-white flex items-center gap-2">
+            แสดงหน้า <span className="text-white font-bold font-thai">{page}</span> จาก <span className="text-white font-bold">{totalPages}</span>
+            <span className="mx-2 text-white">|</span>
+            <span className="text-white">นักเรียนเข้าร่วม {numberOfUsers} คน</span>
           </div>
           
           <div className="flex gap-2">
             <button
               onClick={() => setPage(page - 1)}
               disabled={page <= 1}
-              className="flex items-center gap-2 px-5 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-400 hover:border-blue-500/50 hover:text-white transition-all disabled:opacity-30 disabled:cursor-not-allowed text-sm font-bold"
+              className="flex items-center gap-2 px-5 py-2 rounded-xl bg-white border border-zinc-800 text-black 
+              transition-all disabled:opacity-30 disabled:cursor-not-allowed text-sm font-thai"
             >
-              <ChevronLeft size={16} /> Previous
+              <ChevronLeft size={16} /> กลับ
             </button>
             <button
               onClick={() => setPage(page + 1)}
               disabled={page >= totalPages}
-              className="flex items-center gap-2 px-5 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-400 hover:border-blue-500/50 hover:text-white transition-all disabled:opacity-30 disabled:cursor-not-allowed text-sm font-bold"
+              className="flex items-center gap-2 px-5 py-2 rounded-xl bg-white border border-zinc-800 
+              text-black transition-all disabled:opacity-30 disabled:cursor-not-allowed text-sm font-thai"
             >
-              Next <ChevronRight size={16} />
+              ต่อ <ChevronRight size={16} />
             </button>
           </div>
         </div>

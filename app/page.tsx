@@ -5,6 +5,7 @@ import { cookies } from "next/headers";
 import { Sparkles, Camera, Clock, Trophy } from "lucide-react";
 import { decrypt } from "@/lib/session";
 
+
 // 1. ส่วนดึงข้อมูล (Helper Component)
 async function QuestList() {
   const supabase = await createClient();
@@ -25,7 +26,7 @@ async function QuestList() {
     .order("created_at", { ascending: false });
 
   if (error) {
-    return <p className="text-red-400">ไม่สามารถดึงข้อมูลภารกิจได้</p>;
+    return <p className="text-red-400 mt-10">ขาดการเชื่อมต่อกับฐานข้อมูลภารกิจได้</p>;
   }
 
   if (!quests || quests.length === 0) {
@@ -70,7 +71,7 @@ async function QuestList() {
         return (
           <div
             key={quest.id || index}
-            className="group relative bg-white border-[2px] border-black p-8 rounded-[1rem] 
+            className="group relative bg-[#FDF9F2] border-[2px] border-black p-8 rounded-[1rem] 
             overflow-hidden transition-all  shadow-2xl "
           >
             {/* 
@@ -85,20 +86,19 @@ async function QuestList() {
 
             <div className="relative z-10">
               <div className="flex justify-between items-start mb-4">
-                <div className="p-3 bg-black rounded-2xl text-blue-500 mb-4 "></div>
                 <span
                   className={`px-4 py-1.5 text-[10px] font-black uppercase tracking-widest rounded-full border ${
                     quest.type === "daily"
-                      ? "bg-black text-white border-black shadow-[0_0_10px_-3px_rgba(16,185,129,0.3)] font-thai"
+                      ? "bg-white text-black border-[2px] border-black shadow-[0_0_10px_-3px_rgba(16,185,129,0.3)] font-thai"
                       : "animate-rainbow shadow-lg shadow-indigo-500/20 font-thai"
                   }`}
                 >
-                  {quest.type === "daily" ? "Daily Quest" : "Special Quest"}
+                  {quest.type === "daily" ? "Daily Quest 🌤️" : "Special Quest 🌈"}
                 </span>
               </div>
 
               {/* group-hover:text-blue-400: ชื่อภารกิจจะเปลี่ยนเป็นสีฟ้าเวลาเราชี้ที่ตัวการ์ดแม่ */}
-              <h3 className="text-[30px] font-black text-[#54A1FC] mb-3  font-thai">
+              <h3 className="text-[30px] font-black text-[#000080] mb-3  font-thai">
                 {quest.title}
               </h3>
 
@@ -109,12 +109,7 @@ async function QuestList() {
               <div className="flex items-center gap-4 mb-8">
                 {/* rounded-xl: ทำมุมกล่องให้มนพอประมาณ (น้อยกว่าการ์ดหลัก) */}
                 <div className="flex items-center gap-2 px-3 py-1.5 bg-white rounded-xl border-[2px] border-black">
-                  <Clock
-                    size={14}
-                    className={
-                      isUrgent ? "text-[#DB1A1A] animate-pulse" : "text-black"
-                    }
-                  />
+                  ⏰
                   <span
                     className={`text-[11px] font-bold ${isUrgent ? "text-red-400" : "text-black"}`}
                   >
@@ -122,7 +117,7 @@ async function QuestList() {
                   </span>
                 </div>
                 <div className="flex items-center gap-2 px-3 py-1.5 bg-white rounded-xl border-[2px] border-zinc-800">
-                  <Trophy size={14} className="text-black" />
+                  🏆
                   <span className="text-[11px] font-bold text-black">
                     +{quest.base_points} Points
                   </span>
@@ -150,7 +145,8 @@ export default async function Page() {
   const isLoggedIn = !!userRole;
 
   return (
-    <main className="min-h-screen bg-[#F0F0F0] text-white flex flex-col items-center p-6 md:p-12 font-sans overflow-hidden">
+    <main className="min-h-screen bg-[url('/photo-1.jpg')] bg-cover bg-center bg-no-repeat text-white flex flex-col items-center 
+    p-6 md:p-12 font-sans overflow-hidden">
       {/* 
         📝 อธิบาย Tailwind (โครงสร้างหน้าหลัก):
         - min-h-screen: บังคับความสูงขั้นต่ำเท่าหน้าจอ 100vh
@@ -158,7 +154,7 @@ export default async function Page() {
         - overflow-hidden: ป้องกันภาพล้นออกนอกจอ (Scrollbar แนวนอน)
       */}
       {/* Decorative Background */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-[500px] bg-blue-600/5 blur-[120px] pointer-events-none"></div>
+    
 
       {/* 🧭 Header & Nav */}
       {/* 
@@ -168,18 +164,18 @@ export default async function Page() {
         - z-10: ยกเลเยอร์ให้ลอยอยู่เหนือเอฟเฟกต์พื้นหลัง
       */}
       <nav
-        className="w-full max-w-7xl mx-auto flex justify-between items-center px-8 py-4 mb-16 relative z-10 
-      bg-[#FFFFFF] rounded-3xl shadow-sm"
+        className="w-full max-w-4xl mx-auto flex justify-between items-center px-8 py-4 mb-16 relative z-10 
+      bg-[#FDF9F2] rounded-3xl shadow-sm"
       >
         <Link href="/" className="flex items-center gap-2 font-daruma text-[40px]  
-        hover:text-[#54A1FC] tracking-tighter text-[#FFA5DA]">
+         tracking-tighter text-[#000080] font-black">
           MORAL QUEST
         </Link>
         <Link
           href={!isLoggedIn ? "/login" : userRole === "gm" ? "/gm" : "/user"}
-          className="px-6 py-2 bg-[#54A1FC] border-2 border-black text-white rounded-[3px] 
-          inline-flex items-center justify-center hover:border-black  hover:bg-[#FFA5DA] transition-all text-[15px] 
-          shadow-[0.15rem_0.15rem_#121212] active:translate-x-[0.2rem] 
+          className="px-6 py-2 bg-[#FF0000] border-2 border-black text-white rounded-[4px] 
+          inline-flex items-center justify-center hover:border-black transition-all text-[15px] 
+          shadow-[0.15rem_0.15rem_#121212] active:translate-x-[0.1rem] 
           active:translate-y-[0.2rem] active:shadow-none"
         >
           {!isLoggedIn ? (
@@ -199,18 +195,22 @@ export default async function Page() {
         - bg-gradient-to-r: ไล่สีจากซ้ายไปขวา
         - tracking-tighter: บีบตัวอักษรให้ชิดกัน (ดูเป็นสไตล์ Gaming/Modern)
       */}
-      <div className="max-w-3xl text-center mb-12 relative z-10">
-        <h1 className="text-5xl md:text-7xl text-[#081A2E] mb-6 leading-tight tracking-tighter font-thai">
-          ยินดีต้อนรับสู่ <br />
-          <span className="text-[#FFA5DA] font-daruma">MORAL </span>
-          <span className="text-[#54A1FC] font-daruma">QUEST</span>
+      <nav
+        className="w-full max-w-3xl mx-auto px-2 py-1 mb-2 relative z-10" 
+      >
+      <div className="max-w-3xl text-center mb-1 relative z-10">
+        <h1 className="text-5xl md:text-7xl text-[#000080] mb-2 leading-tight tracking-tighter font-thai">
+          Welcome to <br />
+          <span className="text-[#FF0000] text-[80px] font-daruma">MORAL QUEST</span>
         </h1>
-        <p className="text-[#081A2E] text-lg md:text-xl font-medium max-w-xl mx-auto leading-relaxed font-thai">
-          by Mettawittaya School
-          <br /> สามารถดูภารกิจได้ที่หน้านี้
-        </p>
       </div>
-
+      </nav>
+      <div className="text-[#081A2E] text-lg md:text-xl font-medium max-w-xl mx-auto leading-relaxed font-thai text-center">
+        by Mettawittaya School
+        <div className="mt-2 text-black">
+          สามารถดูภารกิจได้ที่หน้านี้
+        </div>
+      </div>
       {/* 🏆 Quest Grid */}
       <Suspense
         fallback={

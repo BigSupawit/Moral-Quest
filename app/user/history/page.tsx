@@ -60,7 +60,8 @@ export default async function MyHistoryPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#050505] text-zinc-100 p-6 md:p-12">
+    <div className="min-h-screen bg-[url('/photo-12.jpg')] bg-cover bg-center bg-no-repeat text-white flex flex-col items-center 
+    p-6 md:p-12 font-sans overflow-hidden">
       <div className="max-w-4xl mx-auto">
         
         {/* 🧭 Header & Back Button */}
@@ -69,8 +70,8 @@ export default async function MyHistoryPage() {
             <ArrowLeft size={20} />
           </Link>
           <div>
-            <h1 className="text-3xl font-black tracking-tight text-white uppercase">My Activity History</h1>
-            <p className="text-zinc-500 font-medium">ประวัติการสะสมแต้มความดีของ {session.name}</p>
+            <h1 className="text-3xl font-black font-daruma tracking-tight text-[#DA0037] uppercase">My Activity History</h1>
+            <p className="text-black font-thai">ประวัติการสะสมแต้มของ {session.name}</p>
           </div>
         </div>
 
@@ -81,25 +82,25 @@ export default async function MyHistoryPage() {
             logs.map((log: any) => (
               <div key={log.score_id} className="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active">
                 {/* Dot on Timeline */}
-                <div className="flex items-center justify-center w-10 h-10 rounded-full border border-zinc-800 bg-zinc-950 text-blue-500 shadow-xl z-10 shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2">
+                <div className="flex items-center justify-center w-10 h-10 rounded-full border-[1px] border-black bg-black text-white shadow-xl z-10 shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2">
                    <Clock size={16} />
                 </div>
 
                 {/* Content Card */}
-                <div className="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] bg-zinc-900/40 p-6 rounded-[2rem] border border-zinc-800/50 hover:border-blue-500/30 transition-all">
+                <div className="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] bg-zinc-900/40 p-6 rounded-[2rem] border-[1px] border-black  transition-all">
                   <div className="flex flex-col gap-4">
                     
                     {/* Activity Info */}
                     <div className="flex justify-between items-start">
                       <div>
-                        <span className="text-[10px] font-black text-zinc-600 uppercase tracking-widest block mb-1">
+                        <span className="text-[10px] font-black text-white font-thai uppercase tracking-widest block mb-5">
                           {formatThaiDate(log.created_at)}
                         </span>
-                        <h3 className="text-xl font-bold text-white tracking-tight leading-tight">
+                        <h3 className="text-xl font-thai text-white tracking-tight leading-tight">
                           {log.quests?.title || `ภารกิจ #${log.quests_id}`}
                         </h3>
                       </div>
-                      <div className="bg-blue-600/20 text-blue-400 px-3 py-1 rounded-full text-xs font-black border border-blue-500/20 flex items-center gap-1">
+                      <div className="bg-[#DDD2] text-[#DA0037] px-3 py-1 rounded-full text-xs font-black border-[1px] border-black flex items-center gap-1">
                         <Star size={12} fill="currentColor" />
                         +{log.quests?.base_points || 0}
                       </div>
@@ -107,7 +108,7 @@ export default async function MyHistoryPage() {
 
                     {/* Description (If any) */}
                     {log.photo?.description && (
-                      <p className="text-zinc-400 text-sm italic leading-relaxed">
+                      <p className="text-wihte text-sm font-thai  leading-relaxed">
                         "{log.photo.description}"
                       </p>
                     )}
@@ -115,14 +116,14 @@ export default async function MyHistoryPage() {
                     {/* Proof Image (Thumbnail) */}
                     {log.photo?.photo_url && (
                        <div className="w-full h-32 rounded-2xl overflow-hidden border border-zinc-800 bg-zinc-950 mt-2">
-                          <img src={log.photo.photo_url} alt="Proof" className="w-full h-full object-cover opacity-60 group-hover:opacity-100 transition-opacity" />
+                          <img src={log.photo.photo_url} alt="Proof" className="w-full h-full " />
                        </div>
                     )}
 
                     {/* Footer Info */}
                     <div className="flex items-center justify-between pt-4 border-t border-zinc-800/50">
-                      <div className="flex items-center gap-2 text-[10px] font-bold text-zinc-500 uppercase">
-                        <Shield size={12} className="text-green-600" />
+                      <div className="flex items-center gap-2 text-[10px] font-bold text-white uppercase">
+                        <Shield size={12} className="text-[#DA0037]" />
                         Verified by: {log.gm_name}
                       </div>
                     </div>
@@ -132,9 +133,9 @@ export default async function MyHistoryPage() {
               </div>
             ))
           ) : (
-            <div className="text-center py-20 bg-zinc-900/10 border border-dashed border-zinc-800 rounded-[3rem]">
+            <div className="text-center py-20 bg-zinc-900/10 border-[2px] border-black rounded-[3rem]">
                <ImageIcon size={48} className="mx-auto text-zinc-800 mb-4" />
-               <p className="text-zinc-600 font-medium italic">ยังไม่มีประวัติความดีถูกบันทึกในขณะนี้ <br/> ออกไปทำภารกิจกันเถอะ!</p>
+               <p className="text-black font-thai ">ยังไม่มีประวัติถูกบันทึกในขณะนี้ <br/> ออกไปทำภารกิจกันเถอะ!</p>
             </div>
           )}
 

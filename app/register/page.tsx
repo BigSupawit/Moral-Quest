@@ -27,10 +27,10 @@ function MainContent() {
 
   return (
     <div className="flex-1 w-full flex flex-col items-center p-4 md:p-8">
-      <div className="animate-in flex-1 flex flex-col gap-6 w-full max-w-md bg-white p-8 rounded-2xl shadow-2xl border border-gray-100 mt-4 md:mt-10">
+      <div className="animate-in flex-1 flex flex-col gap-6 w-full max-w-md bg-white p-8 rounded-2xl shadow-2xl border-[2px] border-black mt-4 md:mt-10">
         <form action={formAction} className="flex flex-col gap-6">
           <div className="text-center">
-            <h1 className="text-3xl font-extrabold text-[#54A1FC] font-daruma">
+            <h1 className="text-3xl font-extrabold text-[#000080] font-daruma">
               Create Account
             </h1>
             <p className="text-gray-500 mt-2 text-sm font-thai">
@@ -45,7 +45,7 @@ function MainContent() {
                 className="text-sm font-thai text-gray-700 flex items-center gap-2"
                 htmlFor="studentname"
               >
-                <User size={16} className="text-[#54A1FC]" /> ตั้งชื่อบัญชี
+                <User size={16} className="text-[#000080]" /> ตั้งชื่อบัญชี
                 (Username)
               </label>
               <input
@@ -66,7 +66,7 @@ function MainContent() {
                 className="text-sm font-thai text-gray-700 flex items-center gap-2"
                 htmlFor="studentid"
               >
-                <Lock size={16} className="text-[#54A1FC]" /> สร้างรหัสผ่าน
+                <Lock size={16} className="text-[#000080]" /> สร้างรหัสผ่าน
                 (Password)
               </label>
               <div className="relative">
@@ -107,8 +107,8 @@ function MainContent() {
                 className="text-sm font-thai text-gray-700 flex items-center gap-2"
                 htmlFor="studentfullname"
               >
-                <UserCircle size={16} className="text-[#54A1FC] " />{" "}
-                ชื่อ-นามสกุลจริง
+                <UserCircle size={16} className="text-[#000080] " />{" "}
+                ชื่อ-นามสกุล
               </label>
               <input
                 id="studentfullname"
@@ -125,7 +125,7 @@ function MainContent() {
                   className="text-sm font-thai text-gray-700 flex items-center gap-2"
                   htmlFor="grade"
                 >
-                  <School size={16} className="text-[#54A1FC]" /> ระดับชั้น
+                  <School size={16} className="text-[#000080]" /> ระดับชั้น
                 </label>
                 <select
                   id="grade"
@@ -162,7 +162,7 @@ function MainContent() {
                   className="text-sm font-thai text-gray-700 flex items-center gap-2"
                   htmlFor="guildname"
                 >
-                  <Users size={16} className="text-[#54A1FC]" /> ชื่อกิลด์/ทีม
+                  <Users size={16} className="text-[#000080]" /> ชื่อกิลด์/ทีม
                 </label>
                 <input
                   id="guildname"
@@ -177,7 +177,7 @@ function MainContent() {
             <button
               type="submit"
               disabled={isPending}
-              className="bg-[#54A1FC] text-white py-4 rounded-xl mt-4  active:scale-[0.98] disabled:bg-[#FFA5DA] disabled:scale-100 transition-all font-thai shadow-lg shadow-blue-100"
+              className="bg-[#000080] text-white py-4 rounded-xl mt-4  active:scale-[0.98] disabled:scale-100 transition-all font-thai shadow-lg shadow-blue-100"
             >
               {isPending ? "กำลังบันทึกข้อมูล..." : "สมัครสมาชิกเลย"}
             </button>
@@ -200,7 +200,7 @@ function MainContent() {
               มีบัญชีอยู่แล้ว?{" "}
               <a
                 href="/login"
-                className="text-[#54A1FC] hover:text-[#FFA5DA] font-thai transition-colors underline underline-offset-4"
+                className="text-[#FF0000] font-thai transition-colors underline underline-offset-4"
               >
                 เข้าสู่ระบบ
               </a>
@@ -214,7 +214,7 @@ function MainContent() {
 
 export default function Home() {
   return (
-    <main className="min-h-screen flex flex-col items-center bg-[#F0F0F0]">
+    <main className="min-h-screen flex flex-col items-center bg-[url('/photo-2.jpg')] bg-cover bg-center bg-no-repeat">
       <Suspense
         fallback={
           <div className="p-10 text-center animate-pulse text-gray-400">

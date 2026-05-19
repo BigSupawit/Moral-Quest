@@ -1,4 +1,4 @@
-import { Jersey_10, Mitr, Sixtyfour,IBM_Plex_Sans_Thai_Looped, Darumadrop_One } from "next/font/google";
+import { Jersey_10, Mitr, Sixtyfour,IBM_Plex_Sans_Thai_Looped, Darumadrop_One, Archivo_Black } from "next/font/google";
 import "./globals.css";
 
 const jersey10 = IBM_Plex_Sans_Thai_Looped({
@@ -20,7 +20,7 @@ const chivo = Sixtyfour ({
   variable: "--font-caprasimo"
 });
 
-const daruma = Darumadrop_One ({
+const daruma = Archivo_Black ({
   weight: "400",
   subsets: ["latin"],
   variable: "--font-daruma"
