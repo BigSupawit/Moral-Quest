@@ -214,7 +214,7 @@ function MainContent() {
 
 export default function Home() {
   return (
-    <main className="min-h-screen flex flex-col items-center bg-[url('/photo-2.jpg')] bg-cover bg-center bg-no-repeat">
+    <main className="min-h-screen flex flex-col items-center bg-[url('/photo-9.jpg')] bg-cover bg-center bg-no-repeat">
       <Suspense
         fallback={
           <div className="p-10 text-center animate-pulse text-gray-400">

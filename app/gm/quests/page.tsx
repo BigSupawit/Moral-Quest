@@ -3,6 +3,8 @@
 import { Suspense, useActionState } from "react";
 import { createQuest } from "./action"; // เปลี่ยนชื่อให้สื่อความหมาย
 import { useRouter } from "next/navigation";
+import { User, Users, Shield, Sword, Camera, Info, ChevronLeft } from "lucide-react";
+import Link from "next/link";
 
 const initialState = { success: false, message: "" as string | null };
 
@@ -15,6 +17,15 @@ function MainContent() {
   return (
     <div className="flex-1 w-full flex flex-col items-center p-8">
       <div className="animate-in flex-1 flex flex-col gap-6 w-full max-w-md bg-black p-8 rounded-xl shadow-lg border border-gray-100 mt-10">
+        <Link 
+        href="/gm" 
+        className="flex items-center gap-2 text-white  transition-colors mb-6 w-fit text-sm font-thai group"
+      >
+        <div className="p-2 bg-white border-[2px] text-black border-black rounded-full shadow-sm group-hover:shadow-md transition-all">
+          <ChevronLeft size={16} />
+        </div>
+        กลับสู่หน้าหลัก
+      </Link>
         <form action={formAction} className="flex flex-col gap-6">
           <h1 className="text-2xl font-bold text-center text-white">
             สร้างภารกิจใหม่ (Quest)

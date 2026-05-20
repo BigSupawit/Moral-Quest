@@ -37,27 +37,27 @@ export default async function Index() {
           <div className="flex items-center gap-4 md:gap-6">
             <Link
               href="/user/guild"
-              className="flex items-center gap-2 px-4 py-2 bg-white border border-zinc-800 rounded-full transition-all text-xs md:text-sm font-bold active:scale-95 "
+              className="flex items-center gap-2 px-4 py-2 bg-white border border-[#346739] rounded-full transition-all text-xs md:text-sm font-jersey active:scale-95 "
             >
               🛡️{" "}
-              <span className="hidden sm:inline text-black">กิลด์ของฉัน</span>
+              <span className="hidden sm:inline text-[#346739]">กิลด์ของฉัน</span>
             </Link>
             <Link
               href="/user/history"
-              className="flex items-center gap-2 px-4 py-2 bg-white border border-zinc-800 rounded-full transition-all text-xs md:text-sm font-bold active:scale-95 "
+              className="flex items-center gap-2 px-4 py-2 bg-white border border-[#346739] rounded-full transition-all text-xs md:text-sm font-jersey active:scale-95 "
             >
               📦{" "}
-              <span className="hidden sm:inline text-black">ประวัติของฉัน</span>
+              <span className="hidden sm:inline text-[#346739]">ประวัติของฉัน</span>
             </Link>
 
             {hasEnvVars && (
               <form action={signOutAction}>
                 <button
                   type="submit"
-                  className="flex items-center gap-2 px-5 py-2 bg-white border border-zinc-800 rounded-full transition-all text-sm font-bold active:scale-95"
+                  className="flex items-center gap-2 px-5 py-2 bg-white border border-[#346739] rounded-full transition-all text-sm font-jersey active:scale-95"
                 >
                   👋{" "}
-                  <span className="hidden sm:inline text-black">ออกจากระบบ</span>
+                  <span className="hidden sm:inline text-[#346739]">ออกจากระบบ</span>
                 </button>
               </form>
             )}
@@ -104,10 +104,12 @@ export default async function Index() {
         <div className="flex gap-6 opacity-30 grayscale invert">
           
         </div>
-        <p className="text-black text-xs font-daruma">
-          &copy; 2026{" "}
-           Moral Quest Project
-        </p>
+        <div
+          className="text-black text-[5px] font-black uppercase
+          font-chivo"
+        >
+          Moral Quest Project &copy; 2026 VERSION 0.1.0
+        </div>
       </footer>
     </div>
   );

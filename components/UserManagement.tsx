@@ -109,17 +109,17 @@ export default function UserManagement() {
     if (rank === 1) return {
       container: "bg-gradient-to-r from-yellow-500/20 to-transparent border-yellow-500/50 shadow-[0_0_15px_-5px_rgba(234,179,8,0.3)]",
       icon: <Crown className="text-yellow-500 fill-yellow-100" size={24} />,
-      rankText: "text-yellow-500 font-black text-2xl"
+      rankText: "text-yellow-500 font-daruma  text-2xl"
     };
     if (rank === 2) return {
       container: "bg-gradient-to-r from-gray-400/20 to-transparent border-gray-400/50",
       icon: <Medal className="text-gray-400 fill-gray-400" size={24} />,
-      rankText: "text-gray-400 font-bold text-xl"
+      rankText: "text-gray-400 font-daruma  text-xl"
     };
     if (rank === 3) return {
       container: "bg-gradient-to-r from-amber-600/40 to-transparent border-amber-600/50",
       icon: <Medal className="text-amber-600 fill-amber-600" size={24} />,
-      rankText: "text-amber-600 font-bold text-xl"
+      rankText: "text-amber-600 font-daruma text-xl"
     };
     return {
       container: "bg-[#DDD9] border-zinc-500 hover:border-zinc-1",
@@ -131,7 +131,7 @@ export default function UserManagement() {
   return (
     <div className="w-full flex flex-col gap-8 opacity-100">
       {/* 📱 Tab Switcher - Mobile Optimized */}
-      <div className="flex p-1.5 bg-[#FDF9F2] rounded-2xl max-w-md mx-auto w-full ">
+      <div className="flex p-1.5 bg-[#FDF9F2] border-[#346739] border rounded-2xl max-w-md mx-auto w-full ">
         <button
           onClick={() => setActiveTab("individual")}
           className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-thai transition-all ${
@@ -160,7 +160,7 @@ export default function UserManagement() {
       {activeTab === "individual" && (
         <div className="relative group max-w-2xl mx-auto w-full">
           <div className="absolute inset-0  blur-xl opacity-0 group-focus-within:opacity-100 transition-opacity rounded-full"></div>
-          <div className="relative flex gap-2 md:gap-3 p-1 bg-[#FDF9F2] border border-zinc-300 rounded-full items-center px-3 md:pl-6 md:pr-2 shadow-xl">
+          <div className="relative flex gap-2 md:gap-3 p-1 bg-[#FDF9F2] border border-[#346739] rounded-full items-center px-3 md:pl-6 md:pr-2 shadow-xl">
             <Search className="text-zinc-500 shrink-0" size={20} />
             <input
               className="flex-1 bg-transparent border-none font-thai outline-none text-black placeholder:text-zinc-600 py-3"
@@ -279,7 +279,7 @@ export default function UserManagement() {
                             </div>
                             <div className="text-zinc-500 text-xs flex items-center gap-2">
                               <Users size={12} className="text-black" />
-                              <span className="text-black">สมาชิก {guild.member_count} คน</span>
+                              <span className="text-black font-thai">สมาชิก {guild.member_count} คน</span>
                             </div>
                           </div>
 
@@ -317,7 +317,7 @@ export default function UserManagement() {
             <button
               onClick={() => setPage(page - 1)}
               disabled={page <= 1}
-              className="flex items-center gap-2 px-5 py-2 rounded-xl bg-white border border-zinc-800 text-black 
+              className="flex items-center gap-2 px-5 py-2 rounded-xl bg-white border-[2px] border-[#346739] text-[#346739] 
               transition-all disabled:opacity-30 disabled:cursor-not-allowed text-sm font-thai"
             >
               <ChevronLeft size={16} /> กลับ
@@ -325,8 +325,8 @@ export default function UserManagement() {
             <button
               onClick={() => setPage(page + 1)}
               disabled={page >= totalPages}
-              className="flex items-center gap-2 px-5 py-2 rounded-xl bg-white border border-zinc-800 
-              text-black transition-all disabled:opacity-30 disabled:cursor-not-allowed text-sm font-thai"
+              className="flex items-center gap-2 px-5 py-2 rounded-xl bg-white border-[2px] border-[#346739] 
+              text-[#346739] transition-all disabled:opacity-30 disabled:cursor-not-allowed text-sm font-thai"
             >
               ต่อ <ChevronRight size={16} />
             </button>

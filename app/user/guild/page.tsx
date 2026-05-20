@@ -214,7 +214,7 @@ export default function UserGuildPage() {
                 <div key={guild.name} className="bg-[#DDD9] border-[2px] border-black p-6 rounded-[2.5rem] transition-all group">
                   <h3 className="text-xl font-black text-black mb-4 uppercase">{guild.name}</h3>
                   <div className="text-sm font-thai uppercase tracking-widest text-black mb-4 flex items-center gap-2">
-                    <Users size={16} /> สมาชิก ({guild.count}/10)
+                    <Users size={16} />สมาชิก ({guild.count}/10)
                   </div>
                   <button 
                     onClick={() => handleJoin(guild.name)}

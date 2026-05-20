@@ -226,14 +226,11 @@ export default async function Page() {
       </Suspense>
 
       <footer className="mt-40 pb-5 flex flex-col items-center gap-5">
-        <p className="font-chivo text-zinc-400 text-[6px] italic">
-          VERSION 0.1.0
-        </p>
         <div
-          className="text-zinc-400 text-[5px] font-black uppercase tracking-[0.5em] opacity-50 
-          hover:opacity-100 transition-opacity duration-500 font-chivo"
+          className="text-black text-[5px] font-black uppercase
+          font-chivo"
         >
-          Moral Quest Project &copy; 2026
+          Moral Quest Project &copy; 2026 VERSION 0.1.0
         </div>
       </footer>
     </main>

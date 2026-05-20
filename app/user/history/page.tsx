@@ -66,7 +66,7 @@ export default async function MyHistoryPage() {
         
         {/* 🧭 Header & Back Button */}
         <div className="flex items-center gap-4 mb-10">
-          <Link href="/user" className="p-2 bg-zinc-900 border border-zinc-800 rounded-xl hover:bg-zinc-800 transition-all">
+          <Link href="/user" className="p-2 bg-zinc-900 border border-zinc-800 rounded-xl transition-all">
             <ArrowLeft size={20} />
           </Link>
           <div>
@@ -122,7 +122,7 @@ export default async function MyHistoryPage() {
 
                     {/* Footer Info */}
                     <div className="flex items-center justify-between pt-4 border-t border-zinc-800/50">
-                      <div className="flex items-center gap-2 text-[10px] font-bold text-white uppercase">
+                      <div className="flex items-center gap-2 text-[10px] font-thai text-white uppercase">
                         <Shield size={12} className="text-[#DA0037]" />
                         Verified by: {log.gm_name}
                       </div>

@@ -142,7 +142,7 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <main className="min-h-screen bg-[url('/photo-6.jpg')] bg-cover bg-center bg-no-repeat text-white flex flex-col items-center 
+    <main className="min-h-screen bg-[url('/photo-22.jpg')] bg-cover bg-center bg-no-repeat text-white flex flex-col items-center 
     p-6 md:p-12 font-sans overflow-hidden">
       <Suspense fallback={<div className="text-gray-400 animate-pulse font-bold uppercase tracking-widest text-xs">กำลังเตรียมหน้า Login...</div>}>
         <LoginForm />
