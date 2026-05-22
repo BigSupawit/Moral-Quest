@@ -67,12 +67,12 @@ function MainContent() {
 
   return (
     <div className="flex-1 w-full flex flex-col items-center p-4 md:p-8 bg-[#FDF9F2] min-h-screen text-zinc-100">
-      <div className="animate-in flex-1 flex flex-col gap-6 w-full max-w-xl bg-[#FDFDFD] p-6 md:p-10 rounded-[2rem] shadow-2xl border-[2px] border-zinc-800 mt-6 mb-20 relative overflow-hidden">
+      <div className="animate-in flex-1 flex flex-col gap-6 w-full max-w-xl bg-[#EDE9E6] p-6 md:p-10 rounded-[2rem] shadow-2xl border-[2px] border-zinc-800 mt-6 mb-20 relative overflow-hidden">
           <Link 
         href="/gm" 
         className="flex items-center gap-2 text-black  transition-colors mb-6 w-fit text-sm font-thai group"
       >
-        <div className="p-2 bg-white border-[2px] text-black border-black rounded-full shadow-sm group-hover:shadow-md transition-all">
+        <div className="p-2 bg-[#000080] border-[2px] text-white border-black rounded-full shadow-sm group-hover:shadow-md transition-all">
           <ChevronLeft size={16} />
         </div>
         กลับสู่หน้าหลัก
@@ -222,7 +222,7 @@ function MainContent() {
               <label 
                 htmlFor="photo"
                 id="file-label"
-                className="flex items-center justify-center w-full px-4 py-8 border-2 border-dashed border-zinc-800 rounded-3xl hover:border-blue-500/50 hover:bg-blue-500/5 transition-all cursor-pointer text-zinc-500 font-medium"
+                className="flex items-center justify-center w-full px-4 py-8 border-2 border-dashed border-zinc-800 rounded-3xl hover:border-black hover:bg-white transition-all cursor-pointer text-zinc-500 font-thai"
               >
                 กดเพื่อเลือกรูปภาพ หรือ ถ่ายรูป
               </label>

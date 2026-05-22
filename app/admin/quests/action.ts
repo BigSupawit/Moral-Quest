@@ -12,6 +12,8 @@ export async function toggleQuestStatus(id: number, currentStatus: boolean) {
 
   if (!error) {
     revalidatePath("/admin/quests");
+    revalidatePath("/gm/quests");
+    revalidatePath("/");
     return { success: true };
   }
   return { success: false, message: error.message };
@@ -26,6 +28,8 @@ export async function deleteQuest(id: number) {
 
   if (!error) {
     revalidatePath("/admin/quests");
+    revalidatePath("/gm/quests");
+    revalidatePath("/");
     return { success: true };
   }
   return { success: false, message: error.message };

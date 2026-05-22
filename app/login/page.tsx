@@ -54,7 +54,7 @@ function LoginForm() {
       </Link>
 
       <div className="bg-white p-8 rounded-3xl shadow-2xl border-[2px] border-black">
-        <h1 className="text-[30px] font-[#FFA5DA] text-center mb-2 text-[#000080] tracking-tight font-daruma">Moral Quest Log in</h1>
+        <h1 className="text-[30px] font-[#FFA5DA] text-center mb-2 text-[#9FCBAD] tracking-tight font-daruma">Moral Quest Log in</h1>
         <h6 className="text-[10px] font-black font-thai text-center mb-8 text-black uppercase tracking-[0.1em]"></h6>
 
         {/* แสดงข้อความแจ้งเตือนจากระบบ (ถ้ามี) */}
@@ -117,8 +117,8 @@ function LoginForm() {
           <button
             type="submit"
             disabled={isLoading}
-            className="bg-[#000080] text-white py-4 rounded-2xl mt-4  hover:text-white active:scale-[0.98] 
-            transition-all disabled:bg-[#000080] font-thai text-sm uppercase tracking-widest shadow-lg shadow-blue-100"
+            className="bg-[#9FCBAD] text-white py-4 rounded-2xl mt-4  hover:text-white active:scale-[0.98] 
+            transition-all disabled:bg-[#9FCBAD] font-thai text-sm uppercase tracking-widest "
           >
             {isLoading ? "กำลังตรวจสอบข้อมูล..." : "เข้าสู่ระบบ"}
           </button>
@@ -128,7 +128,7 @@ function LoginForm() {
               ยังไม่มีบัญชีใช่ไหม?{" "}
               <a
                 href="/register"
-                className="text-[#FF0000] font-thai transition-colors underline underline-offset-4"
+                className="text-[#6EADBC] font-thai transition-colors underline underline-offset-4"
               >
                 สมัครสมาชิกที่นี่
               </a> 

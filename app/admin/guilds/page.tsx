@@ -2,24 +2,19 @@
 
 import { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { ArrowLeft, Users, Shield, Star, Activity, Info, Search } from "lucide-react";
+import { 
+  ArrowLeft, Users, Shield, Star, Activity, Info, Search,
+  Sword, Swords, Flame, Zap, Target, Heart, Feather, Flag, 
+  Gem, Ghost, Skull, Moon, Sun, Cloud, Anchor, Compass, Key, Trophy, Medal, Rocket, GraduationCap, Book, Crown
+} from "lucide-react";
 import Link from "next/link";
-import { isJuniorGrade } from "@/lib/utils";
+import { isJuniorGrade, isSeniorGrade } from "@/lib/utils";
 
-/**
- * 🛡️ หน้าจัดการกิลด์สำหรับผู้ดูแลระบบ (Admin Guild Management)
- * ระบบนี้ใช้กฎ 10-9-8:
- * - 10 คน = สมบูรณ์ (Active)
- * - 9 คน = Active (มีที่ว่าง)
- * - 8 คน = Frozen (คะแนนหยุดขยับ)
- * - < 8 คน = Forming (ยังไม่สมบูรณ์)
- * 
- * บันทึกการแก้ไข:
- * 1. ดึงข้อมูลนักเรียนทั้งหมดมาจัดกลุ่ม (Aggregate) ตามชื่อกิลด์
- * 2. คำนวณจำนวนสมาชิกแยกตามระดับชั้น (ม.ต้น 1-3 / ม.ปลาย 4-6) โดยใช้ isJuniorGrade
- * 3. แสดงสถานะกิลด์ตามกฎที่กำหนดไว้
- * 4. เพิ่มรายชื่อสมาชิกและระดับชั้นในแต่ละกิลด์
- */
+const ICONS = {
+  Shield, Sword, Swords, Flame, Zap, Target, Star, Crown, Heart, Feather, Flag,
+  Gem, Ghost, Skull, Moon, Sun, Cloud, Anchor, Compass, Key, Trophy, Medal, Rocket, GraduationCap, Book
+} as const;
+type IconName = keyof typeof ICONS;
 
 export default function AdminGuildsPage() {
   const [guilds, setGuilds] = useState<any[]>([]);
@@ -29,7 +24,18 @@ export default function AdminGuildsPage() {
 
   const fetchGuildData = async () => {
     setIsLoading(true);
-    // ดึงข้อมูลนักเรียนทุกคนเพื่อมาคำนวณสถิติกิลด์
+
+    // 1. ดึงข้อมูลกิลด์ทั้งหมด (เพื่อเอาสีและไอคอน)
+    const { data: guildsMeta } = await supabase
+      .from("guilds")
+      .select("guilds_name, guild_color, guild_image, guild_logo_color");
+
+    const metaMap: Record<string, any> = {};
+    guildsMeta?.forEach(g => {
+      metaMap[g.guilds_name] = g;
+    });
+
+    // 2. ดึงข้อมูลนักเรียนทุกคนเพื่อมาคำนวณสถิติกิลด์
     const { data: users, error } = await supabase
       .from("users")
       .select("student_fullname, grade, guild_name, personal_points");
@@ -63,7 +69,7 @@ export default function AdminGuildsPage() {
       // ใช้ Helper Function ที่เราสร้างเพื่อเช็คระดับชั้น (รองรับ ม.1, ม.4 ฯลฯ)
       if (isJuniorGrade(user.grade)) {
         guildMap[gName].juniorCount += 1;
-      } else {
+      } else if (isSeniorGrade(user.grade)) {
         guildMap[gName].seniorCount += 1;
       }
     });
@@ -84,7 +90,16 @@ export default function AdminGuildsPage() {
         bgColor = "bg-red-500/10";
       }
 
-      return { ...guild, status, statusColor, bgColor };
+      const meta = metaMap[guild.name] || {};
+      return { 
+        ...guild, 
+        status, 
+        statusColor, 
+        bgColor,
+        color: meta.guild_color || "#DA0037",
+        logoColor: meta.guild_logo_color || "#FFFFFF",
+        icon: meta.guild_image || "Shield"
+      };
     });
 
     // เรียงตามคะแนน
@@ -150,13 +165,24 @@ export default function AdminGuildsPage() {
                   {guild.status}
                 </div>
 
-                <div className="mb-6">
-                  <h3 className="text-xl font-black text-white uppercase tracking-tight mb-1 group-hover:text-blue-400 transition-colors">
-                    {guild.name}
-                  </h3>
-                  <div className="flex items-center gap-2 text-zinc-500 text-xs font-bold uppercase tracking-widest">
-                    <Star size={12} className="text-yellow-500" />
-                    {guild.totalPoints.toLocaleString()} Points
+                <div className="mb-6 flex items-center gap-4">
+                  <div 
+                    className="w-12 h-12 rounded-2xl border border-white/10 flex items-center justify-center shrink-0 shadow-lg"
+                    style={{ backgroundColor: guild.color, color: guild.logoColor }}
+                  >
+                    {(() => {
+                      const IconComp = ICONS[guild.icon as IconName] || Shield;
+                      return <IconComp size={24} />;
+                    })()}
+                  </div>
+                  <div>
+                    <h3 className="text-xl font-black text-white uppercase tracking-tight group-hover:text-blue-400 transition-colors leading-tight">
+                      {guild.name}
+                    </h3>
+                    <div className="flex items-center gap-2 text-zinc-500 text-[10px] font-bold uppercase tracking-widest mt-1">
+                      <Star size={10} className="text-yellow-500" />
+                      {guild.totalPoints.toLocaleString()} Points
+                    </div>
                   </div>
                 </div>
 

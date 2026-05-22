@@ -16,7 +16,6 @@ export const registerSchema = z.object({
     .min(3, "ชื่อ-นามสกุล ต้องมีอย่างน้อย 3 ตัวอักษร")
     .max(100, "ชื่อ-นามสกุล ยาวเกินไป"),
   grade: z.string().min(1, "กรุณาเลือกชั้นเรียน"),
-  guildname: z.string().min(1, "กรุณาเลือกกิลด์/กลุ่ม"),
 });
 
 // 🔑 Schema สำหรับการ Login

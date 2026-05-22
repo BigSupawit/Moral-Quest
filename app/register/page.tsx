@@ -4,7 +4,7 @@ import { Suspense, useActionState, useState } from "react";
 import { register } from "./action";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { User, Lock, UserCircle, School, Users, Info } from "lucide-react";
+import { User, Lock, UserCircle, School, Info } from "lucide-react";
 
 const initialState = {
   success: false,
@@ -30,7 +30,7 @@ function MainContent() {
       <div className="animate-in flex-1 flex flex-col gap-6 w-full max-w-md bg-white p-8 rounded-2xl shadow-2xl border-[2px] border-black mt-4 md:mt-10">
         <form action={formAction} className="flex flex-col gap-6">
           <div className="text-center">
-            <h1 className="text-3xl font-extrabold text-[#000080] font-daruma">
+            <h1 className="text-3xl font-extrabold text-[#DA0037] font-daruma">
               Create Account
             </h1>
             <p className="text-gray-500 mt-2 text-sm font-thai">
@@ -45,7 +45,7 @@ function MainContent() {
                 className="text-sm font-thai text-gray-700 flex items-center gap-2"
                 htmlFor="studentname"
               >
-                <User size={16} className="text-[#000080]" /> ตั้งชื่อบัญชี
+                <User size={16} className="text-[#DA0037]" /> ตั้งชื่อบัญชี
                 (Username)
               </label>
               <input
@@ -66,7 +66,7 @@ function MainContent() {
                 className="text-sm font-thai text-gray-700 flex items-center gap-2"
                 htmlFor="studentid"
               >
-                <Lock size={16} className="text-[#000080]" /> สร้างรหัสผ่าน
+                <Lock size={16} className="text-[#DA0037]" /> สร้างรหัสผ่าน
                 (Password)
               </label>
               <div className="relative">
@@ -107,7 +107,7 @@ function MainContent() {
                 className="text-sm font-thai text-gray-700 flex items-center gap-2"
                 htmlFor="studentfullname"
               >
-                <UserCircle size={16} className="text-[#000080] " />{" "}
+                <UserCircle size={16} className="text-[#DA0037] " />{" "}
                 ชื่อ-นามสกุล
               </label>
               <input
@@ -125,13 +125,13 @@ function MainContent() {
                   className="text-sm font-thai text-gray-700 flex items-center gap-2"
                   htmlFor="grade"
                 >
-                  <School size={16} className="text-[#000080]" /> ระดับชั้น
+                  <School size={16} className="text-[#DA0037]" /> ระดับชั้น
                 </label>
                 <select
                   id="grade"
                   name="grade"
                   defaultValue=""
-                  className="rounded-lg px-4 py-3 bg-gray-50 border border-black focus:ring-2 focus:ring-black outline-none cursor-pointer text-black"
+                  className="rounded-lg px-4 py-3 bg-gray-50 border border-black focus:ring-2 focus:ring-black outline-none cursor-pointer text-black w-full"
                   required
                 >
                   <option value="" disabled>
@@ -156,28 +156,12 @@ function MainContent() {
                   })}
                 </select>
               </div>
-
-              <div className="flex flex-col gap-2">
-                <label
-                  className="text-sm font-thai text-gray-700 flex items-center gap-2"
-                  htmlFor="guildname"
-                >
-                  <Users size={16} className="text-[#000080]" /> ชื่อกิลด์/ทีม
-                </label>
-                <input
-                  id="guildname"
-                  className="rounded-lg px-4 py-3 bg-gray-50 border border-black focus:ring-2 focus:ring-blue-500 focus:bg-white outline-none transition-all text-black"
-                  name="guildname"
-                  placeholder="เช่น ทีมเมตตา"
-                  required
-                />
-              </div>
             </div>
 
             <button
               type="submit"
               disabled={isPending}
-              className="bg-[#000080] text-white py-4 rounded-xl mt-4  active:scale-[0.98] disabled:scale-100 transition-all font-thai shadow-lg shadow-blue-100"
+              className="bg-[#DA0037] text-white py-4 rounded-xl mt-4  active:scale-[0.98] disabled:scale-100 transition-all font-thai shadow-lg shadow-blue-100"
             >
               {isPending ? "กำลังบันทึกข้อมูล..." : "สมัครสมาชิกเลย"}
             </button>

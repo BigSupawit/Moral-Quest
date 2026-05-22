@@ -1,6 +1,16 @@
 import { createClient } from "@/lib/supabase/server";
-import { Trophy, Users, Star, Activity, Shield, Award, Sword, Trash2, Plus } from "lucide-react";
+import { 
+  Trophy, Users, Star, Activity, Shield, Award, Sword, Trash2, Plus,
+  Swords, Flame, Zap, Target, Heart, Feather, Flag, 
+  Gem, Ghost, Skull, Moon, Sun, Cloud, Anchor, Compass, Key, Medal, Rocket, GraduationCap, Book, Crown
+} from "lucide-react";
 import Link from "next/link";
+
+const ICONS = {
+  Shield, Sword, Swords, Flame, Zap, Target, Star, Crown, Heart, Feather, Flag,
+  Gem, Ghost, Skull, Moon, Sun, Cloud, Anchor, Compass, Key, Trophy, Medal, Rocket, GraduationCap, Book
+} as const;
+type IconName = keyof typeof ICONS;
 
 export default async function AdminDashboard() {
   const supabase = await createClient();
@@ -17,14 +27,24 @@ export default async function AdminDashboard() {
     .from("score_logs")
     .select("*", { count: 'exact', head: true });
 
-  // 4. ดึงอันดับกิลด์ Top 3 (ใช้ View ที่เราสร้างไว้)
+  // 4. ดึงข้อมูลสไตล์กิลด์ทั้งหมดเพื่อใช้แสดงโลโก้
+  const { data: guildsMeta } = await supabase
+    .from("guilds")
+    .select("guilds_name, guild_color, guild_image, guild_logo_color");
+  
+  const metaMap: Record<string, any> = {};
+  guildsMeta?.forEach(g => {
+    metaMap[g.guilds_name] = g;
+  });
+
+  // 5. ดึงอันดับกิลด์ Top 3 (ใช้ View ที่เราสร้างไว้)
   const { data: topGuilds } = await supabase
     .from("guild_scores")
     .select("*")
     .order("total_points", { ascending: false })
     .limit(3);
 
-  // 5. ดึงข้อมูลนักเรียนดีเด่น Top 5
+  // 6. ดึงข้อมูลนักเรียนดีเด่น Top 5
   const { data: topStudents } = await supabase
     .from("users")
     .select("student_fullname, guild_name, personal_points")
@@ -70,8 +90,8 @@ export default async function AdminDashboard() {
       {/* 🧭 Header */}
       <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-10">
         <div>
-          <h1 className="text-3xl font-black tracking-tight text-white mb-1">ADMIN DASHBOARD</h1>
-          <p className="text-zinc-500 font-medium">ภาพรวมสถิติและการจัดการระบบสำหรับคุณครู</p>
+          <h1 className="text-3xl font-black font-daruma tracking-tight text-[#FF0000] mb-1">ADMIN DASHBOARD</h1>
+          <p className="text-white font-medium">ภาพรวมสถิติและการจัดการระบบสำหรับคุณครู</p>
         </div>
         <div className="flex flex-wrap gap-3">
           <Link href="/admin/users" className="px-4 py-2 bg-zinc-800 border border-zinc-700 rounded-xl text-sm font-bold hover:bg-zinc-700 transition-all flex items-center gap-2 text-zinc-300">
@@ -162,22 +182,41 @@ export default async function AdminDashboard() {
             </h2>
           </div>
           <div className="space-y-4">
-            {topGuilds?.map((guild, index) => (
-              <div key={guild.guild_name} className="bg-zinc-900/30 border border-zinc-800 p-4 rounded-2xl flex items-center justify-between group hover:border-blue-500/30 transition-all">
-                <div className="flex items-center gap-4">
-                  <div className={`w-8 h-8 rounded-lg flex items-center justify-center font-black ${index === 0 ? 'bg-yellow-500 text-black' : 'bg-zinc-800 text-zinc-500'}`}>
-                    {index + 1}
+            {topGuilds?.map((guild, index) => {
+              const meta = metaMap[guild.guild_name] || {};
+              const IconComp = ICONS[meta.guild_image as IconName] || Shield;
+
+              return (
+                <div key={guild.guild_name} className="bg-zinc-900/30 border border-zinc-800 p-4 rounded-2xl flex items-center justify-between group hover:border-blue-500/30 transition-all">
+                  <div className="flex items-center gap-4">
+                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center font-black ${index === 0 ? 'bg-yellow-500 text-black' : 'bg-zinc-800 text-zinc-500'}`}>
+                      {index + 1}
+                    </div>
+                    <div 
+                      className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border border-white/5 shadow-inner"
+                      style={{ backgroundColor: meta.guild_color || "#333", color: meta.guild_logo_color || "#FFF" }}
+                    >
+                      <IconComp size={20} />
+                    </div>
+                    <div>
+                      <h4 className="font-bold uppercase tracking-tight text-sm">{guild.guild_name}</h4>
+                      <p className="text-[10px] text-zinc-600 font-bold uppercase tracking-widest">{guild.member_count} Members</p>
+                    </div>
                   </div>
-                  <div>
-                    <h4 className="font-bold uppercase tracking-tight">{guild.guild_name}</h4>
-                    <p className="text-[10px] text-zinc-600 font-bold uppercase tracking-widest">{guild.member_count} Members</p>
+                  <div className="text-right">
+                    {guild.member_count < 8 ? (
+                      <span className="text-[10px] font-black uppercase tracking-widest text-red-400 bg-red-500/10 px-2 py-1 rounded-md border border-red-500/20">
+                        ❄️ กิลด์ถูกแช่แข็ง
+                      </span>
+                    ) : (
+                      <span className="text-blue-400 font-black tracking-tighter">
+                        {guild.total_points.toLocaleString()}
+                      </span>
+                    )}
                   </div>
                 </div>
-                <div className="text-right text-blue-400 font-black tracking-tighter">
-                  {guild.total_points.toLocaleString()}
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
 
@@ -192,19 +231,41 @@ export default async function AdminDashboard() {
             <table className="w-full text-left">
               <thead>
                 <tr className="border-b border-zinc-800 bg-zinc-900/50">
-                  <th className="px-6 py-4 text-xs font-bold text-zinc-500 uppercase tracking-widest">ผู้กล้า</th>
-                  <th className="px-6 py-4 text-xs font-bold text-zinc-500 uppercase tracking-widest">สังกัดกิลด์</th>
+                  <th className="px-6 py-4 text-xs font-bold text-zinc-500 uppercase tracking-widest">ชื่อนักเรียน</th>
+                  <th className="px-6 py-4 text-xs font-bold text-zinc-500 uppercase tracking-widest">ชื่อกิลด์</th>
                   <th className="px-6 py-4 text-xs font-bold text-zinc-500 uppercase tracking-widest text-right">คะแนน</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-800/50">
-                {topStudents?.map((student) => (
-                  <tr key={student.student_fullname} className="hover:bg-white/[0.02] transition-colors">
-                    <td className="px-6 py-4 font-bold">{student.student_fullname}</td>
-                    <td className="px-6 py-4 italic text-zinc-500">{student.guild_name || "-"}</td>
-                    <td className="px-6 py-4 text-right text-blue-400 font-black">{student.personal_points.toLocaleString()}</td>
-                  </tr>
-                ))}
+                {topStudents?.map((student) => {
+                  const meta = student.guild_name ? metaMap[student.guild_name] : null;
+                  const IconComp = meta ? ICONS[meta.guild_image as IconName] : null;
+
+                  return (
+                    <tr key={student.student_fullname} className="hover:bg-white/[0.02] transition-colors">
+                      <td className="px-6 py-4 font-bold">{student.student_fullname}</td>
+                      <td className="px-6 py-4 italic text-zinc-500">
+                        {student.guild_name ? (
+                          <div className="flex items-center gap-2 not-italic">
+                            <div 
+                              className="w-5 h-5 rounded-md flex items-center justify-center shrink-0"
+                              style={{ 
+                                backgroundColor: meta?.guild_color || "#333", 
+                                color: meta?.guild_logo_color || "#FFF" 
+                              }}
+                            >
+                              {IconComp ? <IconComp size={12} /> : <Shield size={12} />}
+                            </div>
+                            <span className="text-zinc-400 font-medium text-xs">{student.guild_name}</span>
+                          </div>
+                        ) : (
+                          "-"
+                        )}
+                      </td>
+                      <td className="px-6 py-4 text-right text-blue-400 font-black">{student.personal_points.toLocaleString()}</td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

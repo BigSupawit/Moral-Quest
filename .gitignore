@@ -47,4 +47,5 @@ next-env.d.ts
 # Test Scripts (Local Only)
 check_admin_auth.ts
 check_users_schema.ts
+check_guilds_schema.ts
 test_add_gm.ts

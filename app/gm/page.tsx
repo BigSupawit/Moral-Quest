@@ -104,7 +104,7 @@ export default async function GMPage() {
             </div>
             <div>
               <h2 className="text-[30px] font-thai text-black mb-2">จัดการรูปภาพ</h2>
-              <p className="text-black text-sm font-thai leading-relaxed max-w-[200px]">ตรวจสอบและอนุมัติหลักฐานการทำความดี</p>
+              <p className="text-black text-sm font-jersey leading-relaxed max-w-[200px]">ตรวจสอบและอนุมัติหลักฐานการทำความดี</p>
             </div>
             <div className="flex items-center gap-2 text-[#000080] font-black text-xs font-daruma uppercase tracking-widest">
               Open Module <ChevronRight size={14} />
@@ -126,7 +126,7 @@ export default async function GMPage() {
             </div>
             <div>
               <h2 className="text-2xl font-thai font-black text-black mb-2">จัดการภารกิจ</h2>
-              <p className="text-black font-thai text-sm leading-relaxed max-w-[200px]">สร้างภารกิจใหม่ กำหนดคะแนน และอธิบายลายละเอียด</p>
+              <p className="text-black font-jersey text-sm leading-relaxed max-w-[200px]">สร้างภารกิจใหม่ กำหนดคะแนน อธิบายลายละเอียด และ เปิด-ปิด ลบ กิจกรรม</p>
             </div>
             <div className="flex items-center gap-2 text-emerald-500 text-xs font-daruma font-black uppercase tracking-widest">
               Open Module <ChevronRight size={14} />
@@ -148,7 +148,7 @@ export default async function GMPage() {
             </div>
             <div>
               <h2 className="text-2xl font-black font-thai text-black mb-2">ประวัติภารกิจ</h2>
-              <p className="text-black font-thai text-sm leading-relaxed max-w-[200px]">ประวัติภารกิจ รายอายละเอียดภารกิจทั้งหมด</p>
+              <p className="text-black font-jersey text-sm leading-relaxed max-w-[200px]">ประวัติภารกิจ รายอายละเอียดภารกิจทั้งหมด</p>
             </div>
             <div className="flex items-center gap-2 text-[#F25912] font-daruma text-xs font-black uppercase tracking-widest">
               Open Module <ChevronRight size={14} />
@@ -170,7 +170,7 @@ export default async function GMPage() {
             </div>
             <div>
               <h2 className="text-2xl font-thai font-black text-black mb-2">ประวัติการรับคะแนน</h2>
-              <p className="text-black font-thai text-sm leading-relaxed max-w-[200px]">ตรวจสอบบันทึกย้อนหลัง (Audit Log) ของคะแนนทั้งหมด</p>
+              <p className="text-black font-jersey text-sm leading-relaxed max-w-[200px]">ตรวจสอบบันทึกย้อนหลัง ของคะแนนทั้งหมด</p>
             </div>
             <div className="flex items-center gap-2 text-purple-500 font-daruma text-xs font-black uppercase tracking-widest">
               Open Module <ChevronRight size={14} />

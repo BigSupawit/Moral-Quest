@@ -4,25 +4,41 @@ import { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { updateUser, deleteUser } from "./action";
 import Link from "next/link";
-import { ArrowLeft, Search, Edit3, Trash2 } from "lucide-react";
+import { 
+  ArrowLeft, Search, Edit3, Trash2, 
+  Shield, Sword, Swords, Flame, Zap, Target, Star, Crown, Heart, Feather, Flag, 
+  Gem, Ghost, Skull, Moon, Sun, Cloud, Anchor, Compass, Key, Trophy, Medal, Rocket, GraduationCap, Book
+} from "lucide-react";
+
+const ICONS = {
+  Shield, Sword, Swords, Flame, Zap, Target, Star, Crown, Heart, Feather, Flag,
+  Gem, Ghost, Skull, Moon, Sun, Cloud, Anchor, Compass, Key, Trophy, Medal, Rocket, GraduationCap, Book
+} as const;
+type IconName = keyof typeof ICONS;
 
 /**
  * 🧑‍🎓 หน้าจัดการข้อมูลนักเรียนสำหรับคุณครู
- * บันทึกการทำงาน:
- * 1. ดึงรายชื่อนักเรียนทั้งหมดพร้อมคะแนน
- * 2. มีระบบค้นหาตามชื่อ
- * 3. ปุ่ม Edit: เปิด Prompt เพื่อแก้ไขชื่อกิลด์และคะแนนโดยตรง
- * 4. ปุ่ม Delete: ลบบัญชีนักเรียนออกจากระบบ
  */
 
 export default function AdminUsersPage() {
   const [users, setUsers] = useState<any[]>([]);
+  const [guildMeta, setGuildMeta] = useState<Record<string, any>>({});
   const [search, setSearch] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const supabase = createClient();
 
   const fetchUsers = async () => {
     setIsLoading(true);
+
+    // 1. ดึงข้อมูลกิลด์ทั้งหมดเพื่อเอาสไตล์
+    const { data: guilds } = await supabase.from("guilds").select("*");
+    const meta: Record<string, any> = {};
+    guilds?.forEach(g => {
+      meta[g.guilds_name] = g;
+    });
+    setGuildMeta(meta);
+
+    // 2. ดึงข้อมูลนักเรียน
     let query = supabase.from("users").select("*").order("personal_points", { ascending: false });
     
     if (search) {
@@ -103,50 +119,77 @@ export default function AdminUsersPage() {
           </button>
         </div>
 
+        {/* 
+          📝 อธิบาย Tailwind (การจัดการตารางบนมือถือ):
+          - overflow-x-auto: ทำให้ตารางสามารถเลื่อนซ้าย-ขวาได้บนหน้าจอมือถือ
+          - min-w-[800px]: กำหนดความกว้างขั้นต่ำของตารางเพื่อให้ข้อมูลไม่เบียดกันเกินไป
+        */}
         <div className="bg-zinc-900/30 border border-zinc-800 rounded-[2.5rem] overflow-hidden">
-          <table className="w-full text-left">
-            <thead>
-              <tr className="border-b border-zinc-800 bg-zinc-900/50">
-                <th className="px-6 py-4 text-xs font-bold text-zinc-500 uppercase tracking-widest">รหัสนักเรียน</th>
-                <th className="px-6 py-4 text-xs font-bold text-zinc-500 uppercase tracking-widest">ชื่อ-นามสกุล</th>
-                <th className="px-6 py-4 text-xs font-bold text-zinc-500 uppercase tracking-widest">ระดับชั้น</th>
-                <th className="px-6 py-4 text-xs font-bold text-zinc-500 uppercase tracking-widest">กิลด์</th>
-                <th className="px-6 py-4 text-xs font-bold text-zinc-500 uppercase tracking-widest text-right">คะแนน</th>
-                <th className="px-6 py-4 text-xs font-bold text-zinc-500 uppercase tracking-widest text-center">จัดการ</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-zinc-800/50">
-              {isLoading ? (
-                <tr><td colSpan={6} className="text-center py-10 text-zinc-500">กำลังโหลดข้อมูล...</td></tr>
-              ) : users.length === 0 ? (
-                <tr><td colSpan={6} className="text-center py-10 text-zinc-500">ไม่พบข้อมูลนักเรียน</td></tr>
-              ) : (
-                users.map((user) => (
-                  <tr key={user.user_id} className="hover:bg-white/[0.02] transition-colors">
-                    <td className="px-6 py-4 font-mono text-zinc-500 text-xs">{user.user_id}</td>
-                    <td className="px-6 py-4 font-bold text-white">{user.student_fullname}</td>
-                    <td className="px-6 py-4 text-zinc-400">{user.grade}</td>
-                    <td className="px-6 py-4 text-purple-400 font-medium">{user.guild_name || "-"}</td>
-                    <td className="px-6 py-4 text-right font-black text-blue-400">{user.personal_points}</td>
-                    <td className="px-6 py-4 flex justify-center gap-2">
-                      <button 
-                        onClick={() => handleEdit(user)}
-                        className="p-2 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 rounded-lg transition-all"
-                      >
-                        <Edit3 size={16} />
-                      </button>
-                      <button 
-                        onClick={() => handleDelete(user)}
-                        className="p-2 bg-red-500/10 hover:bg-red-500/20 text-red-500 rounded-lg transition-all"
-                      >
-                        <Trash2 size={16} />
-                      </button>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left min-w-[800px]">
+              <thead>
+                <tr className="border-b border-zinc-800 bg-zinc-900/50">
+                  <th className="px-6 py-4 text-xs font-bold text-zinc-500 uppercase tracking-widest">รหัสนักเรียน</th>
+                  <th className="px-6 py-4 text-xs font-bold text-zinc-500 uppercase tracking-widest">ชื่อ-นามสกุล</th>
+                  <th className="px-6 py-4 text-xs font-bold text-zinc-500 uppercase tracking-widest">ระดับชั้น</th>
+                  <th className="px-6 py-4 text-xs font-bold text-zinc-500 uppercase tracking-widest">กิลด์</th>
+                  <th className="px-6 py-4 text-xs font-bold text-zinc-500 uppercase tracking-widest text-right">คะแนน</th>
+                  <th className="px-6 py-4 text-xs font-bold text-zinc-500 uppercase tracking-widest text-center">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-zinc-800/50">
+                {isLoading ? (
+                  <tr><td colSpan={6} className="text-center py-10 text-zinc-500">กำลังโหลดข้อมูล...</td></tr>
+                ) : users.length === 0 ? (
+                  <tr><td colSpan={6} className="text-center py-10 text-zinc-500">ไม่พบข้อมูลนักเรียน</td></tr>
+                ) : (
+                  users.map((user) => (
+                    <tr key={user.user_id} className="hover:bg-white/[0.02] transition-colors">
+                      <td className="px-6 py-4 font-mono text-zinc-500 text-xs">{user.user_id}</td>
+                      <td className="px-6 py-4 font-bold text-white">{user.student_fullname}</td>
+                      <td className="px-6 py-4 text-zinc-400">{user.grade}</td>
+                      <td className="px-6 py-4">
+                        {user.guild_name ? (
+                          <div className="flex items-center gap-2">
+                            <div 
+                              className="w-6 h-6 rounded-md flex items-center justify-center shrink-0"
+                              style={{ 
+                                backgroundColor: guildMeta[user.guild_name]?.guild_color || "#DA0037",
+                                color: guildMeta[user.guild_name]?.guild_logo_color || "#FFFFFF"
+                              }}
+                            >
+                              {(() => {
+                                const IconComp = ICONS[guildMeta[user.guild_name]?.guild_image as IconName] || Shield;
+                                return <IconComp size={14} />;
+                              })()}
+                            </div>
+                            <span className="text-zinc-200 font-medium">{user.guild_name}</span>
+                          </div>
+                        ) : (
+                          <span className="text-zinc-600 italic">ไม่มีสังกัด</span>
+                        )}
+                      </td>
+                      <td className="px-6 py-4 text-right font-black text-blue-400">{user.personal_points}</td>
+                      <td className="px-6 py-4 flex justify-center gap-2">
+                        <button 
+                          onClick={() => handleEdit(user)}
+                          className="p-2 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 rounded-lg transition-all"
+                        >
+                          <Edit3 size={16} />
+                        </button>
+                        <button 
+                          onClick={() => handleDelete(user)}
+                          className="p-2 bg-red-500/10 hover:bg-red-500/20 text-red-500 rounded-lg transition-all"
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>

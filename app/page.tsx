@@ -66,7 +66,7 @@ async function QuestList() {
         const expiresAt = quest.expires_at ? new Date(quest.expires_at) : null;
         const isUrgent =
           expiresAt &&
-          expiresAt.getTime() - new Date().getTime() < 24 * 60 * 60 * 1000;
+          expiresAt.getTime() - new Date().getTime() < 30 * 60 * 1000;
 
         return (
           <div

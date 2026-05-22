@@ -2,7 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { cookies } from "next/headers";
 import { decrypt } from "@/lib/session";
 import { redirect } from "next/navigation";
-import { ArrowLeft, Clock, Star, Shield, Image as ImageIcon } from "lucide-react";
+import { ArrowLeft, Clock, Star, Shield, Image as ImageIcon, Download } from "lucide-react";
 import Link from "next/link";
 
 /**
@@ -113,10 +113,24 @@ export default async function MyHistoryPage() {
                       </p>
                     )}
 
-                    {/* Proof Image (Thumbnail) */}
+                    {/* Proof Image (Thumbnail) with Download Overlay */}
                     {log.photo?.photo_url && (
-                       <div className="w-full h-32 rounded-2xl overflow-hidden border border-zinc-800 bg-zinc-950 mt-2">
-                          <img src={log.photo.photo_url} alt="Proof" className="w-full h-full " />
+                       <div className="w-full h-32 rounded-2xl overflow-hidden border border-zinc-800 bg-zinc-950 mt-2 relative group/image">
+                          <img src={log.photo.photo_url} alt="Proof" className="w-full h-full object-cover" />
+                          
+                          {/* 📥 Download Overlay */}
+                          <div className="absolute inset-0 bg-black/60 opacity-0 group-hover/image:opacity-100 transition-all flex items-center justify-center gap-3">
+                             <a 
+                                href={log.photo.photo_url} 
+                                target="_blank" 
+                                rel="noopener noreferrer"
+                                download={`moral-quest-proof-${log.score_id}.jpg`}
+                                className="bg-white text-black px-4 py-2 rounded-xl text-xs font-black uppercase flex items-center gap-2 hover:scale-105 active:scale-95 transition-all"
+                             >
+                                <Download size={14} />
+                                Download Photo
+                             </a>
+                          </div>
                        </div>
                     )}
 

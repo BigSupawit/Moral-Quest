@@ -48,6 +48,19 @@ export async function loginAction(formData: {
     }
 
     if (studentData) {
+      // 🛡️ ตรวจสอบการโดนล็อกบัญชี (Brute-force Protection)
+      if (studentData.locked_until) {
+        const lockTime = new Date(studentData.locked_until).getTime();
+        const now = new Date().getTime();
+        if (lockTime > now) {
+          const remainingMinutes = Math.ceil((lockTime - now) / (1000 * 60));
+          return { 
+            success: false, 
+            message: `บัญชีถูกระงับชั่วคราว กรุณาลองใหม่ในอีก ${remainingMinutes} นาที` 
+          };
+        }
+      }
+
       let isPasswordMatch = false;
       const storedPassword = studentData.student_password || "";
 
@@ -61,6 +74,12 @@ export async function loginAction(formData: {
       }
 
       if (isPasswordMatch) {
+        // ✅ ล็อกอินสำเร็จ: รีเซ็ตสถานะการล็อก
+        await supabaseAdmin
+          .from("users")
+          .update({ failed_attempts: 0, locked_until: null })
+          .eq("user_id", studentData.user_id);
+
         const sessionData = {
           id: studentData.user_id || studentData.id,
           role: "user",
@@ -76,6 +95,28 @@ export async function loginAction(formData: {
           path: "/",
         });
         return { success: true, role: "user" };
+      } else {
+        // ❌ รหัสผ่านผิด: บันทึกประวัติการพลาด
+        const newAttempts = (studentData.failed_attempts || 0) + 1;
+        let updateData: any = { failed_attempts: newAttempts };
+
+        if (newAttempts >= 5) {
+          const lockUntil = new Date();
+          lockUntil.setMinutes(lockUntil.getMinutes() + 5); // ล็อก 15 นาที
+          updateData.locked_until = lockUntil.toISOString();
+        }
+
+        await supabaseAdmin
+          .from("users")
+          .update(updateData)
+          .eq("user_id", studentData.user_id);
+
+        const remaining = 5 - newAttempts;
+        const errorMsg = newAttempts >= 5 
+          ? "คุณระบุรหัสผ่านผิดเกิน 5 ครั้ง บัญชีถูกระงับ 5 นาที" 
+          : `รหัสผ่านไม่ถูกต้อง (เหลือโอกาสอีก ${remaining} ครั้ง)`;
+          
+        return { success: false, message: errorMsg };
       }
     }
 
@@ -92,19 +133,38 @@ export async function loginAction(formData: {
     }
 
     if (gmData) {
-      let isGMPasswordMatch = false;
-      const storedGMPassword = gmData.gm_password || "";
-
-      if (
-        storedGMPassword.startsWith("$2b$") ||
-        storedGMPassword.startsWith("$2a$")
-      ) {
-        isGMPasswordMatch = await bcrypt.compare(studentId, storedGMPassword);
-      } else {
-        isGMPasswordMatch = studentId === storedGMPassword;
+      // 🛡️ ตรวจสอบการโดนล็อกบัญชี (GM Brute-force Protection)
+      if (gmData.locked_until) {
+        const lockTime = new Date(gmData.locked_until).getTime();
+        const now = new Date().getTime();
+        if (lockTime > now) {
+          const remainingMinutes = Math.ceil((lockTime - now) / (1000 * 60));
+          return { 
+            success: false, 
+            message: `บัญชี GM ถูกระงับชั่วคราว กรุณาลองใหม่ในอีก ${remainingMinutes} นาที` 
+          };
+        }
       }
 
-      if (isGMPasswordMatch) {
+      let isPasswordMatch = false;
+      const storedPassword = gmData.gm_password || "";
+
+      if (
+        storedPassword.startsWith("$2b$") ||
+        storedPassword.startsWith("$2a$")
+      ) {
+        isPasswordMatch = await bcrypt.compare(studentId, storedPassword);
+      } else {
+        isPasswordMatch = studentId === storedPassword;
+      }
+
+      if (isPasswordMatch) {
+        // ✅ ล็อกอินสำเร็จ: รีเซ็ตสถานะการล็อก
+        await supabaseAdmin
+          .from("gm")
+          .update({ failed_attempts: 0, locked_until: null })
+          .eq("gm_id", gmData.gm_id);
+
         const sessionData = {
           id: gmData.gm_id,
           role: "gm",
@@ -120,6 +180,28 @@ export async function loginAction(formData: {
           path: "/",
         });
         return { success: true, role: "gm" };
+      } else {
+        // ❌ รหัสผ่านผิด: บันทึกประวัติการพลาด
+        const newAttempts = (gmData.failed_attempts || 0) + 1;
+        let updateData: any = { failed_attempts: newAttempts };
+
+        if (newAttempts >= 5) {
+          const lockUntil = new Date();
+          lockUntil.setMinutes(lockUntil.getMinutes() + 15);
+          updateData.locked_until = lockUntil.toISOString();
+        }
+
+        await supabaseAdmin
+          .from("gm")
+          .update(updateData)
+          .eq("gm_id", gmData.gm_id);
+
+        const remaining = 5 - newAttempts;
+        const errorMsg = newAttempts >= 5 
+          ? "GM ระบุรหัสผ่านผิดเกิน 5 ครั้ง บัญชีถูกระงับ 15 นาที" 
+          : `รหัสผ่าน GM ไม่ถูกต้อง (เหลือโอกาสอีก ${remaining} ครั้ง)`;
+          
+        return { success: false, message: errorMsg };
       }
     }
 
@@ -135,6 +217,19 @@ export async function loginAction(formData: {
     }
 
     if (adminData) {
+      // 🛡️ ตรวจสอบการโดนล็อกบัญชี (Admin Brute-force Protection)
+      if (adminData.locked_until) {
+        const lockTime = new Date(adminData.locked_until).getTime();
+        const now = new Date().getTime();
+        if (lockTime > now) {
+          const remainingMinutes = Math.ceil((lockTime - now) / (1000 * 60));
+          return { 
+            success: false, 
+            message: `บัญชี Admin ถูกระงับชั่วคราว กรุณาลองใหม่ในอีก ${remainingMinutes} นาที` 
+          };
+        }
+      }
+
       let isAdminPasswordMatch = false;
       const storedAdminPassword = adminData.admin_password || "";
 
@@ -152,6 +247,12 @@ export async function loginAction(formData: {
       }
 
       if (isAdminPasswordMatch) {
+        // ✅ ล็อกอินสำเร็จ: รีเซ็ตสถานะการล็อก
+        await supabaseAdmin
+          .from("admin")
+          .update({ failed_attempts: 0, locked_until: null })
+          .eq("id", adminData.id);
+
         const sessionData = {
           id: adminData.id,
           role: "admin", // 👈 กำหนด Role เป็น admin
@@ -167,6 +268,28 @@ export async function loginAction(formData: {
           path: "/",
         });
         return { success: true, role: "admin" };
+      } else {
+        // ❌ รหัสผ่านผิด: บันทึกประวัติการพลาด
+        const newAttempts = (adminData.failed_attempts || 0) + 1;
+        let updateData: any = { failed_attempts: newAttempts };
+
+        if (newAttempts >= 5) {
+          const lockUntil = new Date();
+          lockUntil.setMinutes(lockUntil.getMinutes() + 15);
+          updateData.locked_until = lockUntil.toISOString();
+        }
+
+        await supabaseAdmin
+          .from("admin")
+          .update(updateData)
+          .eq("id", adminData.id);
+
+        const remaining = 5 - newAttempts;
+        const errorMsg = newAttempts >= 5 
+          ? "Admin ระบุรหัสผ่านผิดเกิน 5 ครั้ง บัญชีถูกระงับ 15 นาที" 
+          : `รหัสผ่าน Admin ไม่ถูกต้อง (เหลือโอกาสอีก ${remaining} ครั้ง)`;
+          
+        return { success: false, message: errorMsg };
       }
     }
 

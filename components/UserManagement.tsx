@@ -1,18 +1,38 @@
 "use client";
 import { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { Search, Trophy, Medal, Crown, Star, ChevronLeft, ChevronRight, User, Users, Shield } from "lucide-react";
+import { 
+  Search, Trophy, Medal, Crown, Star, ChevronLeft, ChevronRight, User, Users, Shield,
+  Sword, Swords, Flame, Zap, Target, Heart, Feather, Flag, 
+  Gem, Ghost, Skull, Moon, Sun, Cloud, Anchor, Compass, Key, Rocket, GraduationCap, Book, Palette
+} from "lucide-react";
+
+const ICONS = {
+  Shield, Sword, Swords, Flame, Zap, Target, Star, Crown, Heart, Feather, Flag,
+  Gem, Ghost, Skull, Moon, Sun, Cloud, Anchor, Compass, Key, Trophy, Medal, Rocket, GraduationCap, Book
+} as const;
+type IconName = keyof typeof ICONS;
 
 export default function UserManagement() {
   const supabase = createClient();
   const [activeTab, setActiveTab] = useState<"individual" | "guild">("individual");
   const [users, setUsers] = useState<any>([]);
   const [guilds, setGuilds] = useState<any>([]);
+  const [guildMeta, setGuildMeta] = useState<Record<string, any>>({});
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [itemsPerPage] = useState(5);
   const [numberOfUsers, setNumberOfUsers] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
+
+  const fetchGuildMeta = async () => {
+    const { data } = await supabase.from("guilds").select("*");
+    const meta: Record<string, any> = {};
+    data?.forEach(g => {
+      meta[g.guilds_name] = g;
+    });
+    setGuildMeta(meta);
+  };
 
   const fetchUsers = async () => {
     setIsLoading(true);
@@ -59,6 +79,7 @@ export default function UserManagement() {
   };
 
   useEffect(() => {
+    fetchGuildMeta();
     if (activeTab === "individual") {
       fetchUsers();
     } else {
@@ -158,12 +179,12 @@ export default function UserManagement() {
 
       {/* 🔍 Search Bar - Only show on Individual Tab */}
       {activeTab === "individual" && (
-        <div className="relative group max-w-2xl mx-auto w-full">
-          <div className="absolute inset-0  blur-xl opacity-0 group-focus-within:opacity-100 transition-opacity rounded-full"></div>
-          <div className="relative flex gap-2 md:gap-3 p-1 bg-[#FDF9F2] border border-[#346739] rounded-full items-center px-3 md:pl-6 md:pr-2 shadow-xl">
-            <Search className="text-zinc-500 shrink-0" size={20} />
+        <div className="relative group max-w-2xl mx-auto w-full px-2 md:px-0">
+          <div className="absolute inset-0 blur-xl opacity-0 group-focus-within:opacity-100 transition-opacity rounded-full"></div>
+          <div className="relative flex gap-2 p-1.5 bg-[#FDF9F2] border border-[#346739] rounded-full items-center pl-5 pr-1.5 shadow-lg">
+            <Search className="text-zinc-500 shrink-0" size={18} />
             <input
-              className="flex-1 bg-transparent border-none font-thai outline-none text-black placeholder:text-zinc-600 py-3"
+              className="flex-1 bg-transparent border-none font-thai outline-none text-black placeholder:text-zinc-600 py-2.5 text-base"
               type="text"
               placeholder="ค้นหาชื่อ..."
               value={search}
@@ -172,11 +193,12 @@ export default function UserManagement() {
             />
             <button 
               onClick={searchUser}
-              className="bg-[#004250] text-white px-4 md:px-6 py-2 rounded-full 
-              font-thai text-xs md:text-sm transition-all active:scale-95 shrink-0"
+              className="bg-[#346739] text-white px-1.5 py-2 rounded-full 
+              font-thai text-sm transition-all active:scale-95 shrink-0 shadow-md"
             >
               ค้นหา
             </button>
+    
           </div>
         </div>
       )}
@@ -201,7 +223,7 @@ export default function UserManagement() {
             {activeTab === "individual" ? (
               <>
                 {users.length === 0 ? (
-                  <div className="text-center py-20 text-zinc-600 font-black">ไม่พบคะแนนของนักเรียนในขณะนี้</div>
+                  <div className="text-center py-20 text-zinc-600 font-thai">ไม่พบคะแนนของนักเรียนในขณะนี้</div>
                 ) : (
                   users.map((user: any, index: number) => {
                     const currentRank = (page - 1) * itemsPerPage + index + 1;
@@ -226,9 +248,29 @@ export default function UserManagement() {
                               {user.student_fullname}
                             </div>
                             <div className="text-black text-xs flex items-center gap-2">
-                              <span className="bg-zinc-800 px-2 py-0.5 rounded font-thai text-[10px] border border-zinc-700 uppercase tracking-tighter text-white">
-                                {user.guild_name || "ไม่มีสังกัด"}
-                              </span>
+                              {user.guild_name ? (
+                                <div className="flex items-center gap-1.5 bg-zinc-800 px-2 py-0.5 rounded border border-zinc-700 text-white">
+                                  <div 
+                                    className="w-3.5 h-3.5 rounded-sm flex items-center justify-center shrink-0"
+                                    style={{ 
+                                      backgroundColor: guildMeta[user.guild_name]?.guild_color || "#333",
+                                      color: guildMeta[user.guild_name]?.guild_logo_color || "#FFF"
+                                    }}
+                                  >
+                                    {(() => {
+                                      const IconComp = ICONS[guildMeta[user.guild_name]?.guild_image as IconName] || Shield;
+                                      return <IconComp size={10} />;
+                                    })()}
+                                  </div>
+                                  <span className="font-thai text-[10px] uppercase tracking-tighter">
+                                    {user.guild_name}
+                                  </span>
+                                </div>
+                              ) : (
+                                <span className="bg-zinc-800 px-2 py-0.5 rounded font-thai text-[10px] border border-zinc-700 uppercase tracking-tighter text-white/50 italic">
+                                  ไม่มีสังกัด
+                                </span>
+                              )}
                               <span>•</span>
                               <span className="font-thai">ระดับชั้น {user.grade || "-"}</span>
                             </div>
@@ -255,7 +297,7 @@ export default function UserManagement() {
               /* 🛡️ Guild Tab Content */
               <>
                 {guilds.length === 0 ? (
-                  <div className="text-center py-20 text-zinc-600 italic">ยังไม่มีข้อมูลกิลด์ในขณะนี้</div>
+                  <div className="text-center py-20 text-zinc-600 font-thai">ยังไม่มีข้อมูลกิลด์ในขณะนี้</div>
                 ) : (
                   guilds.map((guild: any, index: number) => {
                     const currentRank = index + 1;
@@ -273,23 +315,47 @@ export default function UserManagement() {
 
                         {/* Info Section */}
                         <div className="flex-1 flex flex-col md:flex-row md:items-center justify-between gap-2">
-                          <div>
-                            <div className="text-black font-bold text-xl transition-colors uppercase tracking-wider">
-                              {guild.guild_name}
+                          <div className="flex items-center gap-4">
+                            <div 
+                              className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0 shadow-lg border border-black/5"
+                              style={{ 
+                                backgroundColor: guildMeta[guild.guild_name]?.guild_color || "#333",
+                                color: guildMeta[guild.guild_name]?.guild_logo_color || "#FFF"
+                              }}
+                            >
+                              {(() => {
+                                const IconComp = ICONS[guildMeta[guild.guild_name]?.guild_image as IconName] || Shield;
+                                return <IconComp size={24} />;
+                              })()}
                             </div>
-                            <div className="text-zinc-500 text-xs flex items-center gap-2">
-                              <Users size={12} className="text-black" />
-                              <span className="text-black font-thai">สมาชิก {guild.member_count} คน</span>
+                            <div>
+                              <div className="text-black font-bold text-xl transition-colors uppercase tracking-wider">
+                                {guild.guild_name}
+                              </div>
+                              <div className="text-zinc-500 text-xs flex items-center gap-2">
+                                <Users size={12} className="text-black" />
+                                <span className="text-black font-thai">สมาชิก {guild.member_count} คน</span>
+                              </div>
                             </div>
                           </div>
 
                           {/* Points Section */}
                           <div className="flex items-center gap-4">
                             <div className="text-right">
-                              <div className="text-[#DA0037] font-black text-2xl tracking-tighter">
-                                {guild.total_points ?? 0}
-                              </div>
-                              <div className="text-[10px] text-black uppercase font-daruma tracking-widest leading-none text-right">Guild Total Score</div>
+                              {guild.member_count < 8 ? (
+                                <div className="bg-red-500/10 border border-red-500/20 px-3 py-1 rounded-lg">
+                                  <span className="text-[10px] font-black uppercase tracking-widest text-red-500 leading-none block">
+                                    ❄️ กิลด์ถูกแช่แข็ง
+                                  </span>
+                                </div>
+                              ) : (
+                                <>
+                                  <div className="text-[#DA0037] font-black text-2xl tracking-tighter">
+                                    {guild.total_points ?? 0}
+                                  </div>
+                                  <div className="text-[10px] text-black uppercase font-daruma tracking-widest leading-none text-right">Guild Total Score</div>
+                                </>
+                              )}
                             </div>
                             <div className="h-10 w-px bg-zinc-800 hidden md:block"></div>
                           </div>

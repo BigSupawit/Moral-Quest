@@ -74,26 +74,15 @@ export async function register(prevState: any, formData: FormData) {
 
     const pointsToAdd = questData.base_points || 0;
 
-    // 3.2 🔒 อัปเดตคะแนนในตาราง users (ใช้ supabaseAdmin เพื่อข้ามกฎ RLS)
-    const { data: userData, error: userFetchError } = await supabaseAdmin
-      .from("users")
-      .select("personal_points")
-      .eq("user_id", Number(users))
-      .single();
-
-    if (userFetchError) {
-      return { success: false, message: "ไม่สามารถดึงข้อมูลคะแนนเดิมของนักเรียนได้" };
-    }
-
-    const newPoints = (userData.personal_points || 0) + pointsToAdd;
-
-    const { error: updatePointsError } = await supabaseAdmin
-      .from("users")
-      .update({ personal_points: newPoints })
-      .eq("user_id", Number(users));
+    // 3.2 🔒 อัปเดตคะแนนในตาราง users โดยใช้ RPC (Database-side Addition)
+    // การใช้ RPC ช่วยป้องกันปัญหา Race Condition และมีความแม่นยำสูงกว่าการบวกใน Code
+    const { error: updatePointsError } = await supabaseAdmin.rpc("increment_user_points", {
+      target_user_id: Number(users),
+      points_to_add: pointsToAdd,
+    });
 
     if (updatePointsError) {
-      console.error("Update Points Error:", updatePointsError);
+      console.error("Update Points Error (RPC):", updatePointsError);
       return { success: false, message: "ไม่สามารถบวกคะแนนให้นักเรียนได้" };
     }
 
