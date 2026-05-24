@@ -8,7 +8,8 @@ import { LogOut, Sword, ShieldCheck, Sparkles, History, ChevronLeft } from "luci
 export default async function Index() {
   return (
     <div className="min-h-screen bg-[url('/photo-13.jpg')] bg-cover bg-center bg-no-repeat text-white flex flex-col items-center 
-    p-6 md:p-12 font-sans overflow-hidden">
+    p-4 md:p-12 font-sans overflow-x-hidden relative">
+      <div className="absolute inset-0 bg-black/5 pointer-events-none"></div>
       {/* 
         📝 อธิบาย Tailwind (โครงสร้างหลัก):
         - flex-1: ให้กินพื้นที่ที่เหลือทั้งหมด
@@ -78,7 +79,7 @@ export default async function Index() {
           <div className="relative z-10 max-w-2xl mt- text-center">
             {/* inline-flex: จัดเรียงข้างในแบบแนวนอน แต่ขนาดกล่องจะเท่ากับเนื้อหา */}
 
-            <h1 className="text-[#004250] font-black text-[90px] from-daruma">
+            <h1 className="text-[#004250] font-black text-[40px] md:text-[90px] from-daruma">
                 HALL OF FAME
               </h1>
             <p className="text-lg md:text-xl text-[#004250] font-thai mb-4 leading-relaxed">

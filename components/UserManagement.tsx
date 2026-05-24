@@ -231,18 +231,51 @@ export default function UserManagement() {
                     return (
                       <div 
                         key={user.user_id}
-                        className={`flex items-center gap-4 p-4 md:p-5 rounded-2xl border transition-all duration-300 group ${style.container}`}
+                        className={`flex flex-col md:flex-row items-center md:items-center gap-4 p-4 md:p-5 rounded-2xl border transition-all duration-300 group ${style.container}`}
                       >
-                        {/* Rank Section */}
-                        <div className="flex flex-col items-center justify-center min-w-[50px]">
-                          <div className={style.rankText}>{currentRank}</div>
-                          <div className="mt-1">{style.icon}</div>
+                        {/* Rank & User Info Header (Mobile optimized) */}
+                        <div className="flex items-center gap-4 w-full md:w-auto">
+                          {/* Rank Section */}
+                          <div className="flex flex-col items-center justify-center min-w-[50px]">
+                            <div className={style.rankText}>{currentRank}</div>
+                            <div className="mt-1">{style.icon}</div>
+                          </div>
+
+                          {/* Info Section (Mobile) */}
+                          <div className="flex-1 md:hidden">
+                            <div className="text-black font-thai text-lg font-bold leading-tight">
+                              {user.student_fullname}
+                            </div>
+                            <div className="flex items-center gap-2 mt-1">
+                              {user.guild_name ? (
+                                <div className="flex items-center gap-1.5 bg-zinc-800 px-2 py-0.5 rounded border border-zinc-700 text-white">
+                                  <div 
+                                    className="w-3 h-3 rounded-sm flex items-center justify-center shrink-0"
+                                    style={{ 
+                                      backgroundColor: guildMeta[user.guild_name]?.guild_color || "#333",
+                                      color: guildMeta[user.guild_name]?.guild_logo_color || "#FFF"
+                                    }}
+                                  >
+                                    {(() => {
+                                      const IconComp = ICONS[guildMeta[user.guild_name]?.guild_image as IconName] || Shield;
+                                      return <IconComp size={8} />;
+                                    })()}
+                                  </div>
+                                  <span className="font-thai text-[9px] uppercase tracking-tighter">
+                                    {user.guild_name}
+                                  </span>
+                                </div>
+                              ) : (
+                                <span className="text-zinc-500 italic text-[10px] font-thai">ไม่มีสังกัด</span>
+                              )}
+                              <span className="text-black/30 text-[10px]">|</span>
+                              <span className="font-thai text-[10px] text-black/60">ชั้น {user.grade || "-"}</span>
+                            </div>
+                          </div>
                         </div>
 
-            
-                
-                        {/* Info Section */}
-                        <div className="flex-1 flex flex-col md:flex-row md:items-center justify-between gap-2">
+                        {/* Desktop Info Section */}
+                        <div className="hidden md:flex flex-1 items-center justify-between gap-2">
                           <div>
                             <div className="text-black font-thai text-lg transition-colors">
                               {user.student_fullname}
@@ -275,8 +308,11 @@ export default function UserManagement() {
                               <span className="font-thai">ระดับชั้น {user.grade || "-"}</span>
                             </div>
                           </div>
+                        </div>
 
-                          {/* Points Section */}
+                        {/* Points Section (Aligned right on desktop, spread on mobile) */}
+                        <div className="flex items-center justify-between md:justify-end gap-4 w-full md:w-auto border-t border-black/5 md:border-none pt-3 md:pt-0">
+                          <div className="md:hidden text-[10px] font-black uppercase text-black/40">Total Contribution</div>
                           <div className="flex items-center gap-4">
                             <div className="text-right">
                               <div className="text-[#DA0037] font-black text-2xl tracking-tighter">
@@ -285,7 +321,6 @@ export default function UserManagement() {
                               <div className="text-[10px] text-black uppercase font-daruma tracking-widest leading-none">Points</div>
                             </div>
                             <div className="h-10 w-px bg-zinc-800 hidden md:block"></div>
-                          
                           </div>
                         </div>
                       </div>
@@ -305,16 +340,44 @@ export default function UserManagement() {
                     return (
                       <div 
                         key={guild.guild_name}
-                        className={`flex items-center gap-4 p-4 md:p-5 rounded-2xl border transition-all duration-300 group ${style.container}`}
+                        className={`flex flex-col md:flex-row items-center md:items-center gap-4 p-4 md:p-5 rounded-2xl border transition-all duration-300 group ${style.container}`}
                       >
-                        {/* Rank Section */}
-                        <div className="flex flex-col items-center justify-center min-w-[50px]">
-                          <div className={style.rankText}>{currentRank}</div>
-                          <div className="mt-1">{style.icon}</div>
+                        {/* Header Section (Rank + Logo) */}
+                        <div className="flex items-center gap-4 w-full md:w-auto">
+                          {/* Rank Section */}
+                          <div className="flex flex-col items-center justify-center min-w-[50px]">
+                            <div className={style.rankText}>{currentRank}</div>
+                            <div className="mt-1">{style.icon}</div>
+                          </div>
+
+                          {/* Logo & Name (Mobile optimized) */}
+                          <div className="flex items-center gap-4 flex-1 md:hidden">
+                            <div 
+                              className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0 shadow-lg border border-black/5"
+                              style={{ 
+                                backgroundColor: guildMeta[guild.guild_name]?.guild_color || "#333",
+                                color: guildMeta[guild.guild_name]?.guild_logo_color || "#FFF"
+                              }}
+                            >
+                              {(() => {
+                                const IconComp = ICONS[guildMeta[guild.guild_name]?.guild_image as IconName] || Shield;
+                                return <IconComp size={24} />;
+                              })()}
+                            </div>
+                            <div>
+                              <div className="text-black font-bold text-lg leading-tight uppercase tracking-wider">
+                                {guild.guild_name}
+                              </div>
+                              <div className="text-zinc-500 text-[10px] flex items-center gap-1 mt-1">
+                                <Users size={10} className="text-black" />
+                                <span className="text-black font-thai font-bold uppercase">สมาชิก {guild.member_count} คน</span>
+                              </div>
+                            </div>
+                          </div>
                         </div>
 
-                        {/* Info Section */}
-                        <div className="flex-1 flex flex-col md:flex-row md:items-center justify-between gap-2">
+                        {/* Info Section (Desktop) */}
+                        <div className="hidden md:flex flex-1 items-center justify-between gap-2">
                           <div className="flex items-center gap-4">
                             <div 
                               className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0 shadow-lg border border-black/5"
@@ -338,8 +401,11 @@ export default function UserManagement() {
                               </div>
                             </div>
                           </div>
+                        </div>
 
-                          {/* Points Section */}
+                        {/* Points Section */}
+                        <div className="flex items-center justify-between md:justify-end gap-4 w-full md:w-auto border-t border-black/5 md:border-none pt-3 md:pt-0">
+                          <div className="md:hidden text-[10px] font-black uppercase text-black/40">Guild Total Score</div>
                           <div className="flex items-center gap-4">
                             <div className="text-right">
                               {guild.member_count < 8 ? (
@@ -353,7 +419,7 @@ export default function UserManagement() {
                                   <div className="text-[#DA0037] font-black text-2xl tracking-tighter">
                                     {guild.total_points ?? 0}
                                   </div>
-                                  <div className="text-[10px] text-black uppercase font-daruma tracking-widest leading-none text-right">Guild Total Score</div>
+                                  <div className="text-[10px] text-black uppercase font-daruma tracking-widest leading-none text-right md:block hidden">Points</div>
                                 </>
                               )}
                             </div>
