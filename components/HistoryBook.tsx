@@ -117,12 +117,14 @@ export default function HistoryBook({
     classic: { 
       bg: "#fdf9f2", 
       pattern: "url('https://www.transparenttextures.com/patterns/natural-paper.png')", 
+      size: "auto",
       textColor: "text-zinc-700", 
       headingColor: "text-[#1a1a1a]" 
     },
     lined: { 
       bg: "#ffffff", 
       pattern: "repeating-linear-gradient(transparent, transparent 27px, #eef2f3 27px, #eef2f3 28px)", 
+      size: "100% 28px",
       textColor: "text-zinc-700",
       headingColor: "text-black"
     }
