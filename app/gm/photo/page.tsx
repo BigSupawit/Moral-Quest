@@ -1,10 +1,11 @@
 "use client";
 
-import { Suspense, useActionState, useState, useEffect } from "react";
+import { Suspense, useActionState, useState, useEffect, useRef } from "react";
 import { register } from "./action";
 import { createClient } from "@/lib/supabase/client";
-import { User, Users, Shield, Sword, Camera, Info, ChevronLeft } from "lucide-react";
+import { User, Users, Shield, Sword, Camera, Info, ChevronLeft, Image as ImageIcon, X } from "lucide-react";
 import Link from "next/link";
+import imageCompression from "browser-image-compression";
 
 const initialState = {
   success: false,
@@ -14,17 +15,84 @@ const initialState = {
 function MainContent() {
   const [state, formAction, isPending] = useActionState(register, initialState);
   const supabase = createClient();
+  const fileInputRef = useRef<HTMLInputElement>(null);
   
   const [students, setStudents] = useState<any[]>([]);
   const [gms, setGms] = useState<any[]>([]);
   const [quests, setQuests] = useState<any[]>([]);
   const [isLoadingData, setIsLoadingData] = useState(true);
 
+  // Image States
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [isCompressing, setIsCompressing] = useState(false);
+  const [fileSizeInfo, setFileSizeInfo] = useState<{ original: string, compressed: string } | null>(null);
+
   // Search States
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedStudent, setSelectedStudent] = useState<any>(null);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [guildName, setGuildName] = useState("");
+
+  // Handle Image Compression and Preview
+  const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // 1. สร้าง Preview ทันทีเพื่อให้ User เห็น
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setPreviewUrl(reader.result as string);
+    };
+    reader.readAsDataURL(file);
+
+    // 2. เริ่มกระบวนการย่อขนาด
+    setIsCompressing(true);
+    const options = {
+      maxSizeMB: 0.2,          // เป้าหมายคือ 200KB
+      maxWidthOrHeight: 1280, // ขนาดสูงสุดไม่เกิน 1280px
+      useWebWorker: true,
+    };
+
+    try {
+      const compressedBlob = await imageCompression(file, options);
+      
+      // แปลง Blob กลับเป็น File เพื่อให้ Form ส่งได้ปกติ 
+      // สำคัญ: ใช้ compressedBlob.type แทน file.type เพราะไลบรารีอาจเปลี่ยน Format (เช่น png -> jpeg)
+      const compressedFile = new File([compressedBlob], file.name, {
+        type: compressedBlob.type,
+        lastModified: Date.now(),
+      });
+
+      // อัปเดตข้อมูลขนาดไฟล์เพื่อแสดงผล
+      setFileSizeInfo({
+        original: (file.size / (1024 * 1024)).toFixed(2) + " MB",
+        compressed: (compressedFile.size / 1024).toFixed(0) + " KB"
+      });
+
+      // สร้าง DataTransfer เพื่อเอาไฟล์ที่ย่อแล้วใส่กลับไปใน Input
+      const dataTransfer = new DataTransfer();
+      dataTransfer.items.add(compressedFile);
+      
+      if (fileInputRef.current) {
+        fileInputRef.current.files = dataTransfer.files;
+      }
+
+      console.log(`Compressed to ${compressedBlob.type} from ${file.size} to ${compressedFile.size}`);
+    } catch (error) {
+      console.error("Compression error:", error);
+      alert("ไม่สามารถย่อขนาดรูปภาพได้ แต่ระบบจะพยายามอัปโหลดไฟล์ต้นฉบับ");
+    } finally {
+      setIsCompressing(false);
+    }
+  };
+
+  const removeImage = () => {
+    setPreviewUrl(null);
+    setFileSizeInfo(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  };
 
   // ดึงข้อมูลสำหรับ Dropdown
   useEffect(() => {
@@ -161,7 +229,7 @@ function MainContent() {
               >
                 <option value="">-- เลือกชื่อ GM --</option>
                 {gms.map(g => (
-                  <option key={g.gm_name} value={g.gm_name}>{g.gm_name}</option>
+                  <option key={g.id} value={g.id}>{g.gm_name}</option>
                 ))}
               </select>
             </div>
@@ -200,41 +268,73 @@ function MainContent() {
             />
           </div>
 
-          {/* อัปโหลดรูป */}
+          {/* อัปโหลดรูปพร้อมระบบย่อขนาดและพรีวิว */}
           <div className="flex flex-col gap-2">
             <label className="text-xs font-thai uppercase tracking-widest text-black flex items-center gap-2">
                <Camera size={14} className="text-[#000080]" /> รูปถ่ายปฏิบัติงาน
             </label>
-            <div className="relative">
-              <input 
-                type="file"
-                id="photo"
-                name="photo"
-                className="hidden"
-                accept="image/*"
-                onChange={(e) => {
-                  const label = document.getElementById('file-label');
-                  if (label && e.target.files?.[0]) {
-                    label.innerText = e.target.files[0].name;
-                  }
-                }}
-              />
-              <label 
-                htmlFor="photo"
-                id="file-label"
-                className="flex items-center justify-center w-full px-4 py-8 border-2 border-dashed border-zinc-800 rounded-3xl hover:border-black hover:bg-white transition-all cursor-pointer text-zinc-500 font-thai"
-              >
-                กดเพื่อเลือกรูปภาพ หรือ ถ่ายรูป
-              </label>
-            </div>
+            
+            {/* ซ่อน Input ไว้เสมอแต่ห้ามเอาออกจาก DOM เพื่อให้ Form ส่งค่าได้ */}
+            <input 
+              type="file"
+              id="photo"
+              name="photo"
+              ref={fileInputRef}
+              className="hidden"
+              accept="image/*"
+              onChange={handleImageChange}
+              required={!previewUrl}
+            />
+
+            {!previewUrl ? (
+              <div className="relative">
+                <label 
+                  htmlFor="photo"
+                  className={`flex flex-col items-center justify-center w-full px-4 py-12 border-2 border-dashed border-zinc-400 rounded-3xl hover:border-[#000080] hover:bg-white transition-all cursor-pointer text-zinc-500 font-thai group`}
+                >
+                  <Camera size={32} className="mb-2 group-hover:scale-110 transition-transform" />
+                  <span>กดเพื่อเลือกรูปภาพ หรือ ถ่ายรูป</span>
+                  <span className="text-[10px] mt-2 opacity-60 uppercase">System will auto-compress to ~200KB</span>
+                </label>
+              </div>
+            ) : (
+              <div className="relative w-full aspect-video md:aspect-[21/9] rounded-3xl overflow-hidden border-2 border-black bg-zinc-100 group">
+                <img src={previewUrl} alt="Preview" className="w-full h-full object-cover" />
+                
+                {/* Loading Overlay ขณะย่อขนาด */}
+                {isCompressing && (
+                  <div className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center text-white z-20">
+                    <div className="w-8 h-8 border-4 border-white border-t-transparent rounded-full animate-spin mb-2"></div>
+                    <p className="text-xs font-thai">กำลังย่อขนาดรูปภาพ...</p>
+                  </div>
+                )}
+
+                {/* File Info Badge */}
+                {fileSizeInfo && !isCompressing && (
+                  <div className="absolute bottom-4 left-4 bg-black/80 text-white px-3 py-1 rounded-full text-[10px] font-black tracking-widest uppercase flex items-center gap-2">
+                    <span className="opacity-50 line-through">{fileSizeInfo.original}</span>
+                    <span className="text-green-400">→ {fileSizeInfo.compressed}</span>
+                  </div>
+                )}
+
+                {/* Remove Button */}
+                <button 
+                  type="button"
+                  onClick={removeImage}
+                  className="absolute top-4 right-4 p-2 bg-red-500 text-white rounded-full hover:bg-red-600 transition-colors shadow-lg"
+                >
+                  <X size={16} />
+                </button>
+              </div>
+            )}
           </div>
 
           <button
             type="submit"
-            disabled={isPending || isLoadingData}
-            className="w-full bg-[#000080] text-white py-4 rounded-2xl "
+            disabled={isPending || isLoadingData || isCompressing}
+            className={`w-full bg-[#000080] text-white py-4 rounded-2xl font-black uppercase tracking-widest shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] active:translate-x-1 active:translate-y-1 active:shadow-none disabled:opacity-50 transition-all ${isPending || isCompressing ? 'cursor-not-allowed' : 'hover:scale-[1.01]'}`}
           >
-            {isPending ? "กำลังอัปโหลดข้อมูล..." : "บันทึกภารกิจ"}
+            {isPending ? "กำลังบันทึกข้อมูล..." : isCompressing ? "กำลังประมวลผลรูป..." : "บันทึกภารกิจ"}
           </button>
 
           {/* Status Message */}

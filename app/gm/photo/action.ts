@@ -22,17 +22,37 @@ export async function register(prevState: any, formData: FormData) {
     const description = formData.get("description");
     const quests_id = formData.get("quests_id");
 
-    const fileName = uuidv4();
+    console.log("--- Upload Debug ---");
+    console.log("Users:", users);
+    console.log("GM User (Input):", gm_user);
+    console.log("Photo File:", photo_file?.name, "Size:", photo_file?.size, "Type:", photo_file?.type);
+    console.log("Quests ID:", quests_id);
+
+    // 🛡️ เช็คความปลอดภัยถ้าไม่มีไฟล์ส่งมา
+    if (!photo_file || photo_file.size === 0) {
+      console.log("Error: No photo file");
+      return { success: false, message: "กรุณาเลือกรูปภาพหลักฐาน" };
+    }
+
+    // สร้างชื่อไฟล์พร้อมนามสกุลเดิม
+    const fileExt = photo_file.name ? photo_file.name.split('.').pop() : 'jpg';
+    const fileName = `${uuidv4()}.${fileExt}`;
+    
     const supabase = await createClient(); // Client ปกติ
     const supabaseAdmin = await createAdminClient(); // 🔒 Admin Client สำหรับบวกคะแนนโดยเฉพาะ
 
     // 1. 📤 อัปโหลดไฟล์หลักฐาน
-    const { error: uploadError } = await supabase.storage
+    // 💡 ใช้ supabaseAdmin เพื่อข้ามกฎ RLS ในการอัปโหลดไฟล์ (เพราะเป็น Server Action ที่เราคัดกรองสิทธิ์แล้ว)
+    const { error: uploadError } = await supabaseAdmin.storage
       .from("attachments")
-      .upload(fileName, photo_file);
+      .upload(fileName, photo_file, {
+        contentType: photo_file.type,
+        upsert: true
+      });
 
     if (uploadError) {
-      return { success: false, message: "ไม่สามารถอัปโหลดรูปภาพได้" };
+      console.error("Upload Error:", uploadError);
+      return { success: false, message: "ไม่สามารถอัปโหลดรูปภาพได้: " + uploadError.message };
     }
 
     const publicAttachmentUrl = supabase.storage
@@ -40,12 +60,13 @@ export async function register(prevState: any, formData: FormData) {
       .getPublicUrl(fileName);
 
     // 2. 💾 บันทึกข้อมูลรูปภาพลงตาราง "photo"
+    // 💡 ใช้ supabase (Client ปกติ) เพราะฐานข้อมูลคุณตั้งค่าให้ service_role เข้าถึงไม่ได้ แต่ Anon เข้าได้
     const { data: photoData, error: insertError } = await supabase
       .from("photo")
       .insert([
         {
           users: Number(users), 
-          gm_user: Number(gm_user), 
+          gm_user: Number(gm_user), // ตอนนี้ส่งเป็น ID (ตัวเลข) แล้ว
           guild_users: guild_users,
           description: description,
           photo_url: publicAttachmentUrl.data.publicUrl,
@@ -56,8 +77,17 @@ export async function register(prevState: any, formData: FormData) {
 
     if (insertError) {
       console.error("Database Error (Photo):", insertError);
-      return { success: false, message: "ไม่สามารถบันทึกข้อมูลรูปลงตารางได้" };
+      return { success: false, message: "ไม่สามารถบันทึกข้อมูลรูปลงตารางได้ (Anon Client): " + insertError.message };
     }
+
+    // --- ดึงชื่อ GM มาเก็บไว้ใน Logs (เพราะ score_logs เก็บเป็นชื่อ) ---
+    const { data: gmData } = await supabase
+      .from("gm")
+      .select("gm_name")
+      .eq("id", Number(gm_user))
+      .single();
+    
+    const gmDisplayName = gmData?.gm_name || "Unknown GM";
 
     // 3. 🎯 ระบบบวกคะแนนอัตโนมัติ (Auto-Scoring)
     // 3.1 ดึงคะแนนจากภารกิจที่เลือก
@@ -75,7 +105,7 @@ export async function register(prevState: any, formData: FormData) {
     const pointsToAdd = questData.base_points || 0;
 
     // 3.2 🔒 อัปเดตคะแนนในตาราง users โดยใช้ RPC (Database-side Addition)
-    // การใช้ RPC ช่วยป้องกันปัญหา Race Condition และมีความแม่นยำสูงกว่าการบวกใน Code
+    // 💡 ขั้นตอนนี้ต้องใช้ supabaseAdmin เท่านั้น
     const { error: updatePointsError } = await supabaseAdmin.rpc("increment_user_points", {
       target_user_id: Number(users),
       points_to_add: pointsToAdd,
@@ -83,7 +113,7 @@ export async function register(prevState: any, formData: FormData) {
 
     if (updatePointsError) {
       console.error("Update Points Error (RPC):", updatePointsError);
-      return { success: false, message: "ไม่สามารถบวกคะแนนให้นักเรียนได้" };
+      return { success: false, message: "ไม่สามารถบวกคะแนนให้นักเรียนได้ (Admin Client)" };
     }
 
     // 4. 📝 บันทึกประวัติลงตาราง "score_logs"
@@ -92,7 +122,7 @@ export async function register(prevState: any, formData: FormData) {
       .insert([
         {
           user_id: Number(users),
-          gm_name: String(gm_user), 
+          gm_name: gmDisplayName, // ใช้ชื่อ GM ที่ดึงมา
           photo_id: photoData.photo_id,
           quests_id: Number(quests_id),
         }
@@ -100,12 +130,12 @@ export async function register(prevState: any, formData: FormData) {
 
     if (logError) {
       console.error("Database Error (Score Logs):", logError);
-      return { success: false, message: "บันทึกรูปสำเร็จแต่ไม่สามารถบันทึกประวัติ (Logs) ได้" };
+      return { success: false, message: "บันทึกรูปสำเร็จแต่ไม่สามารถบันทึกประวัติ (Logs) ได้ (Anon Client): " + logError.message };
     }
 
     // 5. 🔄 สั่งรีเฟรชข้อมูลหน้าจอแบบ Real-time
     revalidatePath("/user"); 
-    revalidatePath("/user/history"); // รีเฟรชหน้าประวัติส่วนตัวนักเรียน
+    revalidatePath("/user/history"); 
     revalidatePath("/admin"); 
     revalidatePath("/gm/score_logs"); 
 
@@ -113,11 +143,11 @@ export async function register(prevState: any, formData: FormData) {
       success: true,
       message: `บันทึกภารกิจและบวกคะแนนสำเร็จ! (+${pointsToAdd} แต้ม)`,
     };
-  } catch (error) {
+  } catch (error: any) {
     console.error("Server Error:", error);
     return {
       success: false,
-      message: "เกิดข้อผิดพลาดภายในเซิร์ฟเวอร์",
+      message: "เกิดข้อผิดพลาดภายในเซิร์ฟเวอร์: " + (error.message || "Unknown error"),
     };
   }
 }
