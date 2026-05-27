@@ -2,8 +2,18 @@
 
 import { createAdminClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
+import { getSession } from "@/lib/session";
+
+/**
+ * 🔒 เพิ่มความปลอดภัย: เช็คสิทธิ์ Admin ก่อนแก้ไขภารกิจ
+ */
 
 export async function toggleQuestStatus(id: number, currentStatus: boolean) {
+  const session = await getSession();
+  if (!session || session.role !== "admin") {
+    return { success: false, message: "ไม่มีสิทธิ์ดำเนินการ" };
+  }
+
   const supabase = await createAdminClient();
   const { error } = await supabase
     .from("quests")
@@ -20,6 +30,11 @@ export async function toggleQuestStatus(id: number, currentStatus: boolean) {
 }
 
 export async function deleteQuest(id: number) {
+  const session = await getSession();
+  if (!session || session.role !== "admin") {
+    return { success: false, message: "ไม่มีสิทธิ์ดำเนินการ" };
+  }
+
   const supabase = await createAdminClient();
   const { error } = await supabase
     .from("quests")

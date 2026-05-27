@@ -3,16 +3,20 @@
 import { createAdminClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 import bcrypt from "bcryptjs";
+import { getSession } from "@/lib/session";
 
 /**
  * 👑 ฟังก์ชันจัดการสภานักเรียน (GM) สำหรับคุณครู
- * บันทึกการทำงาน:
- * 1. addGM: เพิ่ม GM ใหม่ พร้อมนำรหัสผ่านไปเข้ารหัส (Hash) ด้วย bcrypt ก่อนลงฐานข้อมูลเพื่อความปลอดภัย
- * 2. deleteGM: ลบ GM ออกจากระบบ
+ * ปรับปรุงความปลอดภัย: เพิ่มการเช็คสิทธิ์ Admin
  */
 
 export async function addGM(prevState: any, formData: FormData) {
   try {
+    const session = await getSession();
+    if (!session || session.role !== "admin") {
+      return { success: false, message: "ไม่มีสิทธิ์ดำเนินการ" };
+    }
+
     const gm_id = formData.get("gm_id") as string;
     const gm_name = formData.get("gm_name") as string;
     const gm_password = formData.get("gm_password") as string;
@@ -48,6 +52,11 @@ export async function addGM(prevState: any, formData: FormData) {
 }
 
 export async function deleteGM(id: number) {
+  const session = await getSession();
+  if (!session || session.role !== "admin") {
+    return { success: false, message: "ไม่มีสิทธิ์ดำเนินการ" };
+  }
+
   const supabase = await createAdminClient();
   const { error } = await supabase
     .from("gm")

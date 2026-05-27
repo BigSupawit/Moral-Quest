@@ -3,18 +3,26 @@
 import { createClient, createAdminClient } from "@/lib/supabase/server"; // 👈 เพิ่ม createAdminClient มาเพื่อบวกคะแนน
 import { v4 as uuidv4 } from "uuid";
 import { revalidatePath } from "next/cache";
+import { getSession } from "@/lib/session";
 
 /**
  * 🚀 ฟังก์ชันสำหรับบันทึกรูปภาพและบวกคะแนนอัตโนมัติ
  * บันทึกการทำงาน:
- * 1. อัปโหลดรูปภาพหลักฐานเข้า Storage
- * 2. บันทึกข้อมูลรูปภาพลงตาราง 'photo'
- * 3. ดึงคะแนนพื้นฐานจากตาราง 'quests'
- * 4. อัปเดตคะแนนให้นักเรียนในตาราง 'users' (ใช้ Admin Client เพื่อข้าม RLS)
- * 5. บันทึกประวัติกิจกรรมลงตาราง 'score_logs'
+ * 1. ตรวจสอบสิทธิ์ (Authorization)
+ * 2. อัปโหลดรูปภาพหลักฐานเข้า Storage
+ * 3. บันทึกข้อมูลรูปภาพลงตาราง 'photo'
+ * 4. ดึงคะแนนพื้นฐานจากตาราง 'quests'
+ * 5. อัปเดตคะแนนให้นักเรียนในตาราง 'users' (ใช้ Admin Client เพื่อข้าม RLS)
+ * 6. บันทึกประวัติกิจกรรมลงตาราง 'score_logs'
  */
 export async function register(prevState: any, formData: FormData) {
   try {
+    // 👮‍♂️ 1. ด่านตรวจสิทธิ์ GM/Admin
+    const session = await getSession();
+    if (!session || (session.role !== "gm" && session.role !== "admin")) {
+      return { success: false, message: "สิทธิ์การเข้าถึงไม่ถูกต้อง กรุณาล็อกอินในฐานะ GM หรือ Admin" };
+    }
+
     const users = formData.get("users");
     const gm_user = formData.get("gm_user");
     const photo_file = formData.get("photo") as File;

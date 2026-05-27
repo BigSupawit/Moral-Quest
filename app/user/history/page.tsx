@@ -56,46 +56,40 @@ export default async function MyHistoryPage() {
     .order("created_at", { ascending: true }); // เรียงจากเก่าไปใหม่ เพื่อให้อ่านตามลำดับเวลาในสมุด
 
   return (
-    <div className="min-h-screen bg-[url('/photo-12.jpg')] bg-cover bg-center bg-no-repeat text-white flex flex-col items-center 
-    p-4 md:p-12 font-sans overflow-x-hidden relative">
+    <div className="h-screen bg-[url('/photo-12.jpg')] bg-cover bg-center bg-no-repeat text-white flex flex-col items-center 
+    p-4 md:p-6 font-sans overflow-hidden relative">
       <div className="absolute inset-0 bg-black/50 pointer-events-none"></div>
-      <div className="max-w-6xl mx-auto relative z-10 w-full">
+      
+      <div className="max-w-6xl mx-auto relative z-10 w-full h-full flex flex-col">
         
-        {/* 🧭 Header & Back Button */}
-        <div className="flex flex-col md:flex-row justify-between items-center gap-6 mb-10">
+        {/* 🧭 Header & Back Button - Compact Version */}
+        <div className="flex flex-col md:flex-row justify-between items-center gap-4 mb-4 shrink-0">
           <div className="flex items-center gap-4">
             <Link href="/user" className="p-2 bg-zinc-900 border border-zinc-800 rounded-xl transition-all hover:bg-zinc-800">
               <ArrowLeft size={20} />
             </Link>
             <div>
-              <h1 className="text-3xl font-black font-daruma tracking-tight text-[#DA0037] uppercase leading-none">Moral Diary</h1>
-              <p className="text-zinc-300 text-sm font-thai mt-1">บันทึกเส้นทางผู้กล้าของ {session.name}</p>
+              <h1 className="text-2xl font-black font-daruma tracking-tight text-[#DA0037] uppercase leading-none">Moral Diary</h1>
+              <p className="text-zinc-300 text-[10px] font-thai mt-1">บันทึกเส้นทางผู้กล้าของ {session.name}</p>
             </div>
           </div>
           
-          <div className="hidden md:block bg-white/10 px-4 py-2 rounded-full border border-white/10 text-[10px] font-black uppercase tracking-widest text-white/60">
+          <div className="hidden md:block bg-white/10 px-3 py-1.5 rounded-full border border-white/10 text-[9px] font-black uppercase tracking-widest text-white/60">
              Tip: คลิกที่ขอบหน้ากระดาษ หรือลากเพื่อเปิดหน้าถัดไป
           </div>
         </div>
 
-        {/* 📖 Flipping Book Section */}
-        <div className="w-full flex justify-center">
-          {logs && logs.length > 0 ? (
-             <HistoryBookWrapper 
-               logs={logs} 
-               studentName={session.name} 
-               userId={userId}
-               initialColor={userData?.book_color || "#DA0037"}
-               initialTitle={userData?.book_title || "Moral Diary"}
-               initialTheme={userData?.book_theme || "classic"}
-               initialTitleColor={userData?.book_title_color || "#FFFFFF"}
-             />
-          ) : (
-            <div className="max-w-md mx-auto text-center py-20 bg-zinc-900/40 border-[2px] border-black rounded-[3rem] backdrop-blur-md">
-               <ImageIcon size={48} className="mx-auto text-zinc-500 mb-4" />
-               <p className="text-white font-thai ">สมุดบันทึกยังว่างเปล่า <br/> ออกไปผจญภัยทำภารกิจกันเถอะ!</p>
-            </div>
-          )}
+        {/* 📖 Flipping Book Section - Full Height Flex */}
+        <div className="flex-1 w-full flex flex-col justify-center items-center overflow-hidden">
+          <HistoryBookWrapper 
+            logs={logs || []} 
+            studentName={session.name} 
+            userId={userId}
+            initialColor={userData?.book_color || "#DA0037"}
+            initialTitle={userData?.book_title || "Moral Diary"}
+            initialTheme={userData?.book_theme || "classic"}
+            initialTitleColor={userData?.book_title_color || "#FFFFFF"}
+          />
         </div>
 
       </div>

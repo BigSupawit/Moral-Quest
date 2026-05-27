@@ -2,15 +2,20 @@
 
 import { createAdminClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
+import { getSession } from "@/lib/session";
 
 /**
  * 🛠️ ฟังก์ชันจัดการข้อมูลนักเรียน (User Management) สำหรับคุณครู
- * บันทึกการทำงาน:
- * 1. updateUser: อนุญาตให้ครูแก้ไข "ชื่อกิลด์" และ "คะแนน" ของนักเรียนได้ในกรณีฉุกเฉิน
- * 2. deleteUser: ลบนักเรียนออกจากระบบ
+ * เพิ่มระบบความปลอดภัย: ตรวจสอบสิทธิ์ Admin ก่อนทำงานทุกครั้ง
  */
 
 export async function updateUser(userId: number, newPoints: number, newGuild: string) {
+  // 👮‍♂️ ด่านตรวจสิทธิ์
+  const session = await getSession();
+  if (!session || session.role !== "admin") {
+    return { success: false, message: "สิทธิ์การเข้าถึงไม่ถูกต้อง" };
+  }
+
   const supabase = await createAdminClient();
   
   const { error } = await supabase
@@ -32,6 +37,12 @@ export async function updateUser(userId: number, newPoints: number, newGuild: st
 }
 
 export async function deleteUser(userId: number) {
+  // 👮‍♂️ ด่านตรวจสิทธิ์
+  const session = await getSession();
+  if (!session || session.role !== "admin") {
+    return { success: false, message: "สิทธิ์การเข้าถึงไม่ถูกต้อง" };
+  }
+
   const supabase = await createAdminClient();
   const { error } = await supabase
     .from("users")
