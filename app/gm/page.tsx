@@ -34,8 +34,8 @@ export default async function GMPage() {
   // นับจำนวน user_id ที่ไม่ซ้ำกัน
   const uniqueActiveUsers = new Set(activeLogs?.map(log => log.user_id)).size;
 
-  return (//DEDED1
-    <div className="min-h-screen bg-[url('/photo-6.jpg')] bg-cover bg-center text-white flex flex-col items-center 
+  return (
+    <div className="min-h-screen bg-[#E7F2EF] text-white flex flex-col items-center 
     p-6 md:p-12 font-sans overflow-hidden">
       {/* 
         📝 อธิบาย Tailwind (โครงสร้างหลัก):
@@ -47,7 +47,7 @@ export default async function GMPage() {
         <div className="flex items-center gap-3">
           {/* shadow-[0_0_20px_-5px_...]: การทำเงาเรืองแสงรอบกล่องไอคอน */}
          <Link href="/" className="flex items-center gap-2 font-daruma text-[40px]  
-         tracking-tighter text-[#E62727] font-black">
+         tracking-tighter text-[#FF0066] font-black">
           GM Dashboard
         </Link>
         </div>
@@ -68,10 +68,10 @@ export default async function GMPage() {
       {/* 📊 Summary Stats */}
       <div className="w-full max-w-6xl font-daruma grid grid-cols-2 md:grid-cols-4 gap-4 mb-12">
          {[
-           { label: "จำนวนภารกิจ", val: activeQuests || 0, color: "text-green-500" },
-           { label: "จำนวนรูปภาพ", val: totalPhotos || 0, color: "text-blue-500" },
-           { label: "จำนวนผู้ใช้งาน", val: totalHeroes || 0, color: "text-yellow-500" },
-           { label: "จำนวนภารกิจที่สำเร็จ", val: uniqueActiveUsers || 0, color: "text-emerald-400" },
+           { label: "จำนวนภารกิจ", val: activeQuests || 0, color: "text-[#08CB00]" },
+           { label: "จำนวนรูปภาพ", val: totalPhotos || 0, color: "text-[#FF0066]" },
+           { label: "จำนวนผู้ใช้งาน", val: totalHeroes || 0, color: "text-[#08CB00]" },
+           { label: "จำนวนภารกิจที่สำเร็จ", val: uniqueActiveUsers || 0, color: "text-[#FF9B00]" },
          ].map((stat, i) => (
            <div key={i} className="bg-[#DDD9] border border-zinc-900 p-4 rounded-2xl">
               <p className="text-[14px] text-black font-thai uppercase tracking-wider mb-1">{stat.label}</p>
@@ -95,7 +95,7 @@ export default async function GMPage() {
           className="group relative overflow-hidden bg-[#DDD9] border-[2px] border-black p-8 rounded-[2rem] transition-all active:scale-[0.98] shadow-2xl"
         >
           {/* absolute -right-4 -bottom-4: วางไอคอนจางๆ ไว้พื้นหลังเพื่อความเท่ */}
-          <div className="absolute -right-4 text-[#DDD9] -bottom-4  transition-opacity">
+          <div className="absolute -right-4 text-[#000080] -bottom-4  transition-opacity">
             <Camera size={160} />
           </div>
           <div className="relative z-10 flex flex-col gap-6">
@@ -117,7 +117,7 @@ export default async function GMPage() {
           href="/gm/quests"
           className="group relative overflow-hidden bg-[#DDD9] border-[2px] border-black p-8 rounded-[2rem] transition-all active:scale-[0.98] shadow-2xl"
         >
-          <div className="absolute -right-4 text-[#DDD9] -bottom-4  transition-opacity">
+          <div className="absolute -right-4 text-emerald-500 -bottom-4  transition-opacity">
             <ScrollText size={160} />
           </div>
           <div className="relative z-10 flex flex-col gap-6">
@@ -139,7 +139,7 @@ export default async function GMPage() {
           href="/gm/list"
           className="group relative overflow-hidden bg-[#DDD9] border-[2px] border-black p-8 rounded-[2rem] transition-all active:scale-[0.98] shadow-2xl"
         >
-          <div className="absolute -right-4 text-[#DDD9] -bottom-4  transition-opacity">
+          <div className="absolute -right-4 text-[#F25912] -bottom-4  transition-opacity">
             <List size={160} />
           </div>
           <div className="relative z-10 flex flex-col gap-6">
@@ -161,7 +161,7 @@ export default async function GMPage() {
           href="/gm/score_logs"
           className="group relative overflow-hidden bg-[#DDD9] border-[2px] border-black p-8 rounded-[2rem] transition-all active:scale-[0.98] shadow-2xl"
         >
-          <div className="absolute -right-4 text-[#DDD9] -bottom-4  transition-opacity">
+          <div className="absolute -right-4 text-purple-500 -bottom-4  transition-opacity">
             <ClipboardList size={160} />
           </div>
           <div className="relative z-10 flex flex-col gap-6">
