@@ -33,7 +33,7 @@ async function QuestList() {
     return (
       <div
         className="text-black text-center py-20 bg-white/90 w-full max-w-md 
-        rounded-xl border-[2px] border-black font-daruma backdrop-blur-sm"
+        rounded-xl border-[2px] border-black font-daruma backdrop-blur-sm mt-10"
       >
         COMING SOON ...
       </div>
@@ -72,8 +72,8 @@ async function QuestList() {
         return (
           <div
             key={quest.id || index}
-            className="group relative bg-white/30 backdrop-blur-md border border-white/50 p-8 
-                rounded-[1.25rem] overflow-hidden transition-all shadow-lg"
+            className="group relative bg-white border-[2px] border-black p-8 shadow-[0.2rem_0.2rem_#121212] 
+                rounded-[1rem] overflow-hidden transition-all mt-8"
           >
             {/* 
               📝 อธิบาย Tailwind (การตกแต่งการ์ด):
@@ -90,7 +90,7 @@ async function QuestList() {
                 <span
                   className={`px-4 py-1.5 text-[10px] font-black uppercase tracking-widest rounded-full border ${
                     quest.type === "daily"
-                      ? "bg-white/40 text-[#1a3a14] border border-white/60 backdrop-blur-sm font-thai"
+                      ? "bg-white text-[#1a3a14] border border-black backdrop-blur-sm font-thai"
                       : "bg-white/40 text-[#7c1a1a] border border-white/60 backdrop-blur-sm animate-rainbow font-thai"
                   }`}
                 >
@@ -99,7 +99,7 @@ async function QuestList() {
               </div>
 
               {/* group-hover:text-blue-400: ชื่อภารกิจจะเปลี่ยนเป็นสีฟ้าเวลาเราชี้ที่ตัวการ์ดแม่ */}
-              <h3 className="text-[30px] font-black text-[#000080] mb-3  font-thai">
+              <h3 className="text-[30px] font-black text-black mb-3  font-thai">
                 {quest.title}
               </h3>
 
@@ -109,8 +109,8 @@ async function QuestList() {
 
               <div className="flex items-center gap-4 mb-8">
                 {/* rounded-xl: ทำมุมกล่องให้มนพอประมาณ (น้อยกว่าการ์ดหลัก) */}
-                <div className="flex items-center gap-2 px-3 py-1.5 bg-white/40 backdrop-blur-sm 
-                      rounded-xl border border-white/60">
+                <div className="flex items-center gap-2 px-3 py-1.5 bg-white backdrop-blur-sm 
+                      rounded-xl border border-black">
                   ⏰
                   <span
                     className={`text-[11px] font-bold ${isUrgent ? "text-red-400" : "text-black"}`}
@@ -118,8 +118,8 @@ async function QuestList() {
                     {formatThaiDate(quest.expires_at)}
                   </span>
                 </div>
-                <div className="flex items-center gap-2 px-3 py-1.5 bg-white/40 backdrop-blur-sm 
-                      rounded-xl border border-white/60">
+                <div className="flex items-center gap-2 px-3 py-1.5 bg-white backdrop-blur-sm 
+                      rounded-xl border border-black">
                   🏆
                   <span className="text-[11px] font-bold text-black">
                     +{quest.base_points} Points
@@ -148,10 +148,10 @@ export default async function Page() {
   const isLoggedIn = !!userRole;
 
   return (
-    <main className="min-h-screen bg-[url('/photo-1.jpg')] bg-cover bg-center bg-no-repeat text-white flex flex-col items-center 
+    <main className="min-h-screen bg-graph-paper text-white flex flex-col items-center 
     p-4 md:p-12 font-sans overflow-x-hidden relative">
-      {/* 🌑 Background Overlay for better readability */}
-      <div className="absolute inset-0 bg-black/5 pointer-events-none"></div>
+      {/* 🌑 Background Overlay - ปรับให้สว่างเพื่อให้เห็นลายตารางชัดขึ้น */}
+      <div className="absolute inset-0 bg-white/20 pointer-events-none"></div>
       {/* 
         📝 อธิบาย Tailwind (โครงสร้างหน้าหลัก):
         - min-h-screen: บังคับความสูงขั้นต่ำเท่าหน้าจอ 100vh
@@ -169,16 +169,18 @@ export default async function Page() {
         - z-10: ยกเลเยอร์ให้ลอยอยู่เหนือเอฟเฟกต์พื้นหลัง
       */}
       <nav
-        className="w-full max-w-4xl mx-auto flex justify-between items-center px-8 py-4 mb-16 relative z-10 bg-white/30 backdrop-blur-md border border-white/50 p-8 
-          rounded-[1.25rem] overflow-hidden transition-all shadow-lg"
+        className="w-full max-w-4xl mx-auto flex justify-between items-center px-10 py-3 mb-16 relative z-10 
+          bg-gradient-to-b from-white to-zinc-50/80 backdrop-blur-md 
+          rounded-2xl overflow-hidden transition-all border-2 border-black
+          shadow-[0.2rem_0.2rem_#121212]"
       >
-        <Link href="/" className="flex items-center gap-2 font-daruma text-[40px]  
-         tracking-tighter text-[#000080] font-black">
-          QUEST BOARD
+        <Link href="/" className="flex items-center gap-2 font-daruma text-[35px]  
+         tracking-tighter text-black font-black">
+          MORAL QUEST
         </Link>
         <Link
           href={!isLoggedIn ? "/login" : userRole === "gm" ? "/gm" : "/user"}
-          className="px-6 py-2 bg-[#FF0000] border-2 border-black text-white rounded-[4px] 
+          className="px-6 py-2 bg-[#FF88BA] border-2 border-black text-white rounded-[4px] 
           inline-flex items-center justify-center hover:border-black transition-all text-[15px] 
           shadow-[0.15rem_0.15rem_#121212] active:translate-x-[0.1rem] 
           active:translate-y-[0.2rem] active:shadow-none"
@@ -201,18 +203,12 @@ export default async function Page() {
         - tracking-tighter: บีบตัวอักษรให้ชิดกัน (ดูเป็นสไตล์ Gaming/Modern)
       */}
       <nav
-        className="w-full max-w-3xl mx-auto px-2 py-1 mb-2 relative z-10" 
+        className="w-full max-w-3xl mx-auto px-2 py-1 relative z-10" 
       >
-      <div className="max-w-3xl text-center mb-1 relative z-10">
-        <h1 className="text-3xl md:text-5xl lg:text-7xl text-[#000080] mb-2 leading-tight tracking-tighter font-thai">
-          Welcome to <br />
-          <span className="text-[#FF0000] text-[50px] md:text-[80px] font-daruma">MORAL QUEST</span>
-        </h1>
-      </div>
       </nav>
-      <div className="text-[#081A2E] text-lg md:text-xl font-medium max-w-xl mx-auto leading-relaxed font-thai text-center">
-        by Mettawittaya School
-        <div className="mt-2 text-black">
+      <div className="text-black text-lg md:text-xl font-medium max-w-xl mx-auto leading-relaxed font-daruma text-center">
+        METTAWITTAYA SCHOOL 
+        <div className="mt-2 text-black font-thai">
           สามารถดูภารกิจได้ที่หน้านี้
         </div>
       </div>

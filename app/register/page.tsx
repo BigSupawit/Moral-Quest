@@ -30,7 +30,7 @@ function MainContent() {
       <div className="animate-in flex-1 flex flex-col gap-6 w-full max-w-md bg-white p-8 rounded-2xl shadow-2xl border-[2px] border-black mt-4 md:mt-10">
         <form action={formAction} className="flex flex-col gap-6">
           <div className="text-center">
-            <h1 className="text-3xl font-extrabold text-[#DA0037] font-daruma">
+            <h1 className="text-[25px] font-extrabold text-black font-daruma">
               Create Account
             </h1>
             <p className="text-gray-500 mt-2 text-sm font-thai">
@@ -45,7 +45,7 @@ function MainContent() {
                 className="text-sm font-thai text-gray-700 flex items-center gap-2"
                 htmlFor="studentname"
               >
-                <User size={16} className="text-[#DA0037]" /> ตั้งชื่อบัญชี
+                <User size={16} className="text-black" /> ตั้งชื่อบัญชี
                 (Username)
               </label>
               <input
@@ -66,7 +66,7 @@ function MainContent() {
                 className="text-sm font-thai text-gray-700 flex items-center gap-2"
                 htmlFor="studentid"
               >
-                <Lock size={16} className="text-[#DA0037]" /> สร้างรหัสผ่าน
+                <Lock size={16} className="text-black" /> สร้างรหัสผ่าน
                 (Password)
               </label>
               <div className="relative">
@@ -107,7 +107,7 @@ function MainContent() {
                 className="text-sm font-thai text-gray-700 flex items-center gap-2"
                 htmlFor="studentfullname"
               >
-                <UserCircle size={16} className="text-[#DA0037] " />{" "}
+                <UserCircle size={16} className="text-black" />{" "}
                 ชื่อ-นามสกุล
               </label>
               <input
@@ -125,7 +125,7 @@ function MainContent() {
                   className="text-sm font-thai text-gray-700 flex items-center gap-2"
                   htmlFor="grade"
                 >
-                  <School size={16} className="text-[#DA0037]" /> ระดับชั้น
+                  <School size={16} className="text-black" /> ระดับชั้น
                 </label>
                 <select
                   id="grade"
@@ -161,7 +161,7 @@ function MainContent() {
             <button
               type="submit"
               disabled={isPending}
-              className="bg-[#DA0037] text-white py-4 rounded-xl mt-4  active:scale-[0.98] disabled:scale-100 transition-all font-thai shadow-lg shadow-blue-100"
+              className="bg-black text-white py-4 rounded-xl mt-4  active:scale-[0.98] disabled:scale-100 transition-all font-thai"
             >
               {isPending ? "กำลังบันทึกข้อมูล..." : "สมัครสมาชิกเลย"}
             </button>
@@ -184,7 +184,7 @@ function MainContent() {
               มีบัญชีอยู่แล้ว?{" "}
               <a
                 href="/login"
-                className="text-[#FF0000] font-thai transition-colors underline underline-offset-4"
+                className="text-[#FF88BA] font-thai transition-colors underline underline-offset-4"
               >
                 เข้าสู่ระบบ
               </a>
@@ -198,7 +198,8 @@ function MainContent() {
 
 export default function Home() {
   return (
-    <main className="min-h-screen flex flex-col items-center bg-[url('/photo-9.jpg')] bg-cover bg-center bg-no-repeat">
+    <main className="min-h-screen bg-graph-paper flex flex-col items-center relative overflow-x-hidden">
+      <div className="absolute inset-0 bg-white/20 pointer-events-none"></div>
       <Suspense
         fallback={
           <div className="p-10 text-center animate-pulse text-gray-400">

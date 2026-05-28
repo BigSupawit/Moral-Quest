@@ -415,7 +415,7 @@ export default function HistoryBook({
           <div className="flex flex-wrap gap-4 mb-2">
             <button
               onClick={() => setShowSettings(!showSettings)}
-              className="flex items-center gap-2 px-6 py-2 bg-white/10 hover:bg-white/20 border border-white/20 rounded-full text-white text-xs font-black uppercase tracking-widest transition-all"
+              className="flex items-center gap-2 px-6 py-2 bg-white hover:bg-white border border-black shadow-[0.1rem_0.1rem_#121212] rounded-full text-black text-xs font-black uppercase tracking-widest transition-all"
             >
               <Palette size={14} />
               {showSettings ? "Close Designer" : "Personalize Your Diary"}
@@ -423,7 +423,7 @@ export default function HistoryBook({
             <button
               onClick={handleDownloadPDF}
               disabled={isDownloading}
-              className="flex items-center gap-2 px-6 py-2 bg-[#DA0037] hover:bg-[#C00032] disabled:bg-zinc-700 border border-[#DA0037] disabled:border-zinc-700 rounded-full text-white text-xs font-black uppercase tracking-widest transition-all shadow-lg active:scale-95"
+              className="flex items-center gap-2 px-6 py-2 bg-white  disabled:bg-zinc-700 border border-[#DA0037] disabled:border-zinc-700 rounded-full text-[#DA0037] text-xs font-black uppercase tracking-widest transition-all shadow-lg active:scale-95"
             >
               <Download size={14} className={isDownloading ? "animate-bounce" : ""} />
               {isDownloading ? "Generating PDF..." : "Export as PDF"}
@@ -488,7 +488,7 @@ export default function HistoryBook({
 
         {/* Flipbook */}
         <div className="relative w-full flex items-center justify-center" style={{ height: "calc(100vh - 280px)" }}>
-          <div className="relative shadow-[20px_20px_60px_-10px_rgba(0,0,0,0.5)] rounded-r-lg max-h-full">
+          <div className="relative rounded-r-lg max-h-full">
             {/* @ts-ignore - react-pageflip has incomplete type definitions */}
             <HTMLFlipBook
               width={550}
@@ -571,15 +571,15 @@ export default function HistoryBook({
 
         {/* Navigation */}
         <div className="flex flex-col items-center gap-2 mt-6 pb-2 shrink-0">
-          <div className="flex items-center gap-6 bg-white/10 backdrop-blur-md px-6 py-2 rounded-full border border-white/10 shadow-lg scale-90 md:scale-100">
-            <button onClick={prevPath} className="text-white/60 hover:text-white transition-colors"><ChevronLeft size={24} /></button>
+          <div className="flex items-center gap-6 bg-white backdrop-blur-md px-6 py-2 rounded-full border border-black shadow-lg scale-90 md:scale-100">
+            <button onClick={prevPath} className="text-black transition-colors"><ChevronLeft size={24} /></button>
             <div className="flex flex-col items-center min-w-[100px]">
-              <p className="text-[9px] font-black uppercase tracking-[0.2em] text-white/40 mb-0.5">Progress</p>
-              <div className="text-xs font-black text-white">
+              <p className="text-[9px] font-black uppercase tracking-[0.2em] text-black mb-0.5">Progress</p>
+              <div className="text-xs font-black text-black">
                 Page <span className="text-[#DA0037]">{currentPage + 1}</span> / {logs.length + 2}
               </div>
             </div>
-            <button onClick={nextPath} className="text-white/60 hover:text-white transition-colors"><ChevronRight size={24} /></button>
+            <button onClick={nextPath} className="text-black  transition-colors"><ChevronRight size={24} /></button>
           </div>
           <p className="text-[9px] font-thai text-white/30 uppercase tracking-widest">รวม {logs.length} รายการ</p>
         </div>
@@ -592,7 +592,7 @@ export default function HistoryBook({
             <div className="bg-black text-white p-6 flex justify-between items-center shrink-0">
               <div className="flex items-center gap-3">
                 <Brush size={24} />
-                <h3 className="font-daruma text-2xl uppercase tracking-tighter">Decoration Mode</h3>
+                <h3 className="font-daruma  text-2xl uppercase tracking-tighter">Decoration Mode</h3>
               </div>
               <button onClick={() => setEditingLogId(null)} className="hover:rotate-90 transition-transform"><X size={24} /></button>
             </div>

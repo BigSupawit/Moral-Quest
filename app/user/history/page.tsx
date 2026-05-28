@@ -56,25 +56,25 @@ export default async function MyHistoryPage() {
     .order("created_at", { ascending: true }); // เรียงจากเก่าไปใหม่ เพื่อให้อ่านตามลำดับเวลาในสมุด
 
   return (
-    <div className="h-screen bg-[url('/photo-12.jpg')] bg-cover bg-center bg-no-repeat text-white flex flex-col items-center 
+    <div className="h-screen bg-[#E7F2EF] text-white flex flex-col items-center 
     p-4 md:p-6 font-sans overflow-hidden relative">
-      <div className="absolute inset-0 bg-black/50 pointer-events-none"></div>
+      <div className="absolute inset-0 bg-white/20 pointer-events-none"></div>
       
       <div className="max-w-6xl mx-auto relative z-10 w-full h-full flex flex-col">
         
         {/* 🧭 Header & Back Button - Compact Version */}
-        <div className="flex flex-col md:flex-row justify-between items-center gap-4 mb-4 shrink-0">
+        <div className="flex flex-col md:flex-row justify-between  gap-4 mb-4 shrink-0">
           <div className="flex items-center gap-4">
             <Link href="/user" className="p-2 bg-zinc-900 border border-zinc-800 rounded-xl transition-all hover:bg-zinc-800">
               <ArrowLeft size={20} />
             </Link>
             <div>
-              <h1 className="text-2xl font-black font-daruma tracking-tight text-[#DA0037] uppercase leading-none">Moral Diary</h1>
-              <p className="text-zinc-300 text-[10px] font-thai mt-1">บันทึกเส้นทางผู้กล้าของ {session.name}</p>
+              <h1 className="text-2xl font-black font-daruma tracking-tight text-black uppercase leading-none">Moral Diary</h1>
+              <p className="text-black text-[10px] font-thai mt-1">บันทึกของ {session.name}</p>
             </div>
           </div>
           
-          <div className="hidden md:block bg-white/10 px-3 py-1.5 rounded-full border border-white/10 text-[9px] font-black uppercase tracking-widest text-white/60">
+          <div className="hidden items-center md:block font-thai px-3 py-1.5 rounded-full text-[9px] font-black uppercase tracking-widest text-black">
              Tip: คลิกที่ขอบหน้ากระดาษ หรือลากเพื่อเปิดหน้าถัดไป
           </div>
         </div>

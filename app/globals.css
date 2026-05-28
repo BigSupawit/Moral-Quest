@@ -100,3 +100,19 @@
 .animate-rainbow-glow:hover {
   box-shadow: 0 0 20px rgba(0, 255, 0, 0.3);
 }
+
+/* 📓 Notebook Graph Paper Background */
+.bg-graph-paper {
+  background-color: #ffffff;
+  background-image: 
+    linear-gradient(#e5e7eb 1px, transparent 1px),
+    linear-gradient(90deg, #e5e7eb 1px, transparent 1px);
+  background-size: 30px 30px;
+}
+
+/* ⚪ Polka Dot Pattern Background */
+.bg-dot-pattern {
+  background-color: #ffe5cb;
+  background-image: radial-gradient(#6b6b6b 1.5px, transparent 1.5px);
+  background-size: 24px 24px;
+}

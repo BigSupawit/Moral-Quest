@@ -85,7 +85,7 @@ export default function UserManagement() {
     } else {
       fetchGuilds();
     }
-  }, [page, activeTab]);
+  }, [page, activeTab, search]); // 👈 เพิ่ม search เพื่อให้ค้นหาทันทีที่พิมพ์
 
   // 🔔 ระบบ Real-time Leaderboard:
   // ส่วนนี้จะทำการสร้าง "สายตรง" (Subscription) ไปยังฐานข้อมูล Supabase
@@ -116,11 +116,7 @@ export default function UserManagement() {
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearch(e.target.value);
-  };
-
-  const searchUser = () => {
-    setPage(1);
-    fetchUsers();
+    setPage(1); // 👈 รีเซ็ตไปหน้าแรกเสมอเมื่อค้นหาใหม่
   };
 
   const totalPages = Math.max(1, Math.ceil(numberOfUsers / itemsPerPage));
@@ -128,23 +124,23 @@ export default function UserManagement() {
   // ฟังก์ชันช่วยเลือกสีและไอคอนตามอันดับ
   const getRankStyle = (rank: number) => {
     if (rank === 1) return {
-      container: "bg-gradient-to-r from-yellow-500/20 to-transparent border-yellow-500/50 shadow-[0_0_15px_-5px_rgba(234,179,8,0.3)]",
-      icon: <Crown className="text-yellow-500 fill-yellow-100" size={24} />,
-      rankText: "text-yellow-500 font-daruma  text-2xl"
+      container: "bg-[#FF88BA] border-[2px] border-[#FF3E9B] shadow-[0.15rem_0.15rem_#FF3E9B]",
+      icon: <Crown className="text-white" size={24} />,
+      rankText: "text-white font-daruma  text-2xl"
     };
     if (rank === 2) return {
-      container: "bg-gradient-to-r from-gray-400/20 to-transparent border-gray-400/50",
-      icon: <Medal className="text-gray-400 fill-gray-400" size={24} />,
-      rankText: "text-gray-400 font-daruma  text-xl"
+      container: "bg-[#B2B0E8] border-[2px] border-[#3B38A0] shadow-[0.15rem_0.15rem_#3B38A0]",
+      icon: <Medal className="text-[#3B38A0] fill-[#3B38A0]" size={24} />,
+      rankText: "text-[#3B38A0] font-daruma  text-xl"
     };
     if (rank === 3) return {
-      container: "bg-gradient-to-r from-amber-600/40 to-transparent border-amber-600/50",
-      icon: <Medal className="text-amber-600 fill-amber-600" size={24} />,
-      rankText: "text-amber-600 font-daruma text-xl"
+      container: "bg-[#D9E9CF] border-[2px] border-[#96A78D] shadow-[0.15rem_0.15rem_#96A78D]",
+      icon: <Medal className="text-[#96A78D] fill-[#96A78D]" size={24} />,
+      rankText: "text-[#96A78D] font-daruma text-xl"
     };
     return {
-      container: "bg-[#DDD9] border-zinc-500 hover:border-zinc-1",
-      icon: <Star className="text-black" size={20} />,
+      container: "bg-[#FFFFFF] border-[2px] border-black shadow-[0.15rem_0.15rem_#121212]",
+      icon: <User className="text-black" size={20} />,
       rankText: "text-black font-daruma text-lg"
     };
   };
@@ -152,12 +148,12 @@ export default function UserManagement() {
   return (
     <div className="w-full flex flex-col gap-8 opacity-100">
       {/* 📱 Tab Switcher - Mobile Optimized */}
-      <div className="flex p-1.5 bg-[#FDF9F2] border-[#346739] border rounded-2xl max-w-md mx-auto w-full ">
+      <div className="flex p-2 bg-white border-black border-2 rounded-[25] max-w-md mx-auto w-full ">
         <button
           onClick={() => setActiveTab("individual")}
           className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-thai transition-all ${
             activeTab === "individual"
-              ? "bg-[#346739] text-white"
+              ? "bg-[#FF88BA] text-white shadow-[0.15rem_0.15rem_#000000]"
               : "text-black"
           }`}
         >
@@ -168,7 +164,7 @@ export default function UserManagement() {
           onClick={() => setActiveTab("guild")}
           className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-thai transition-all ${
             activeTab === "guild"
-              ? "bg-[#346739] text-white"
+              ? "bg-[#FF88BA] text-white shadow-[0.15rem_0.15rem_#000000]"
               : "text-black"
           }`}
         >
@@ -181,7 +177,7 @@ export default function UserManagement() {
       {activeTab === "individual" && (
         <div className="relative group max-w-2xl mx-auto w-full px-2 md:px-0">
           <div className="absolute inset-0 blur-xl opacity-0 group-focus-within:opacity-100 transition-opacity rounded-full"></div>
-          <div className="relative flex gap-2 p-1.5 bg-[#FDF9F2] border border-[#346739] rounded-full items-center pl-5 pr-1.5 shadow-lg">
+          <div className="relative flex gap-2 p-1.5 bg-white border-2 border-black rounded-[10] items-center pl-5 pr-5 shadow-[0.15rem_0.15rem_black]">
             <Search className="text-zinc-500 shrink-0" size={18} />
             <input
               className="flex-1 bg-transparent border-none font-thai outline-none text-black placeholder:text-zinc-600 py-2.5 text-base"
@@ -189,24 +185,15 @@ export default function UserManagement() {
               placeholder="ค้นหาชื่อ..."
               value={search}
               onChange={handleSearchChange}
-              onKeyDown={(e) => e.key === 'Enter' && searchUser()}
             />
-            <button 
-              onClick={searchUser}
-              className="bg-[#346739] text-white px-1.5 py-2 rounded-full 
-              font-thai text-sm transition-all active:scale-95 shrink-0 shadow-md"
-            >
-              ค้นหา
-            </button>
-    
           </div>
         </div>
       )}
 
       <div className="flex items-center gap-3 mb-2">
-        <Trophy className="text-yellow-500" size={28} />
-        <h2 className="text-2xl font-black text-[#004250] tracking-wider uppercase">
-          {activeTab === "individual" ? "Hall of Fame" : "Guild Ranking"}
+        <Trophy className="text-black" size={28} />
+        <h2 className="text-2xl font-black text-black tracking-wider uppercase">
+          {activeTab === "individual" ? "Ranking" : "Guild Ranking"}
         </h2>
         <div className="h-px flex-1 bg-gradient-to-r from-zinc-800 to-transparent"></div>
       </div>
@@ -243,7 +230,7 @@ export default function UserManagement() {
 
                           {/* Info Section (Mobile) */}
                           <div className="flex-1 md:hidden">
-                            <div className="text-black font-thai text-lg font-bold leading-tight">
+                            <div className="text-black font-thai text-lg  leading-tight">
                               {user.student_fullname}
                             </div>
                             <div className="flex items-center gap-2 mt-1">
@@ -312,7 +299,7 @@ export default function UserManagement() {
 
                         {/* Points Section (Aligned right on desktop, spread on mobile) */}
                         <div className="flex items-center justify-between md:justify-end gap-4 w-full md:w-auto border-t border-black/5 md:border-none pt-3 md:pt-0">
-                          <div className="md:hidden text-[10px] font-black uppercase text-black/40">Total Contribution</div>
+                          <div className="md:hidden text-[10px] font-black uppercase text-black/40"></div>
                           <div className="flex items-center gap-4">
                             <div className="text-right">
                               <div className="text-[#DA0037] font-black text-2xl tracking-tighter">
@@ -439,17 +426,17 @@ export default function UserManagement() {
       {/* 📄 Pagination - Only show on Individual Tab */}
       {activeTab === "individual" && (
         <div className="mt-8 flex flex-col md:flex-row items-center justify-between gap-6 border-t border-zinc-900 pt-8">
-          <div className="text-sm font-thai text-white flex items-center gap-2">
-            แสดงหน้า <span className="text-white font-bold font-thai">{page}</span> จาก <span className="text-white font-bold">{totalPages}</span>
+          <div className="text-sm font-thai text-black flex items-center gap-2">
+            แสดงหน้า <span className="text-black font-thai">{page}</span> จาก <span className="text-white font-bold">{totalPages}</span>
             <span className="mx-2 text-white">|</span>
-            <span className="text-white">นักเรียนเข้าร่วม {numberOfUsers} คน</span>
+            <span className="text-black">นักเรียนเข้าร่วม {numberOfUsers} คน</span>
           </div>
           
           <div className="flex gap-2">
             <button
               onClick={() => setPage(page - 1)}
               disabled={page <= 1}
-              className="flex items-center gap-2 px-5 py-2 rounded-xl bg-white border-[2px] border-[#346739] text-[#346739] 
+              className="flex items-center gap-2 px-5 py-2 rounded-xl bg-white border-[2px] border-black text-black 
               transition-all disabled:opacity-30 disabled:cursor-not-allowed text-sm font-thai"
             >
               <ChevronLeft size={16} /> กลับ
@@ -457,8 +444,8 @@ export default function UserManagement() {
             <button
               onClick={() => setPage(page + 1)}
               disabled={page >= totalPages}
-              className="flex items-center gap-2 px-5 py-2 rounded-xl bg-white border-[2px] border-[#346739] 
-              text-[#346739] transition-all disabled:opacity-30 disabled:cursor-not-allowed text-sm font-thai"
+              className="flex items-center gap-2 px-5 py-2 rounded-xl bg-white border-[2px] border-black 
+              text-black transition-all disabled:opacity-30 disabled:cursor-not-allowed text-sm font-thai"
             >
               ต่อ <ChevronRight size={16} />
             </button>

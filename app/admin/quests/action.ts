@@ -10,7 +10,7 @@ import { getSession } from "@/lib/session";
 
 export async function toggleQuestStatus(id: number, currentStatus: boolean) {
   const session = await getSession();
-  if (!session || session.role !== "admin") {
+  if (!session || (session.role !== "admin" && session.role !== "gm")) {
     return { success: false, message: "ไม่มีสิทธิ์ดำเนินการ" };
   }
 
@@ -31,7 +31,7 @@ export async function toggleQuestStatus(id: number, currentStatus: boolean) {
 
 export async function deleteQuest(id: number) {
   const session = await getSession();
-  if (!session || session.role !== "admin") {
+  if (!session || (session.role !== "admin" && session.role !== "gm")) {
     return { success: false, message: "ไม่มีสิทธิ์ดำเนินการ" };
   }
 

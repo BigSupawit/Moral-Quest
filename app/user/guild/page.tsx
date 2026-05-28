@@ -3,7 +3,9 @@
 import { useState, useEffect } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { joinGuild, createGuild, leaveGuild, getCurrentUserAction, getGuildDetails, approveMember, rejectMember, updateGuildSettings } from "./action";
-import { ChevronLeft, Users, Shield, Star, Info, CheckCircle2, AlertCircle, Crown, Check, X, PlusCircle, Palette, Settings, Sword, Swords, Flame, Zap, Target, Heart, Feather, Flag, Gem, Ghost, Skull, Moon, Sun, Cloud, Anchor, Compass, Key, Trophy, Medal, Rocket, GraduationCap, Book, Megaphone, Send, Sparkles, User } from "lucide-react";
+import { ChevronLeft, Users, Shield, Star, Info, CheckCircle2, AlertCircle, Crown, Check, X, PlusCircle, Palette, Settings, Sword, Swords, Flame, Zap, Target, Heart, Feather, Flag, Gem, Ghost, Skull, Moon, Sun, Cloud, Anchor, Compass, Key, Trophy, Medal, Rocket, GraduationCap, Book, Megaphone, Send, Sparkles, User, Trash2 } from "lucide-react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Card, CardContent } from "@/components/ui/card";
 
 
 import Link from "next/link";
@@ -162,14 +164,14 @@ export default function UserGuildPage() {
   const totalPoints = approvedMembers.reduce((sum, m) => sum + (m.personal_points || 0), 0);
 
   return (
-    <div className="min-h-screen bg-[url('/photo-20.jpg')] bg-cover bg-center bg-no-repeat text-white flex flex-col items-center p-4 md:p-12 font-sans overflow-x-hidden relative">
-      <div className="absolute inset-0 bg-black/5 pointer-events-none"></div>
+    <div className="min-h-screen bg-graph-paper text-white flex flex-col items-center p-4 md:p-12 font-sans overflow-x-hidden relative">
+      <div className="absolute inset-0 bg-white/20 pointer-events-none"></div>
       <div className="max-w-4xl mx-auto mb-10 w-full relative z-10">
         <Link href="/user" className="inline-flex items-center gap-2 font-thai text-black transition-colors mb-6">
           <ChevronLeft size={20} /> กลับหน้าดูคะแนน
         </Link>
         
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 bg-[#DDD9] p-8 rounded-[2.5rem] border-[2px] border-black shadow-xl">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 bg-[#DDD5] p-8 rounded-[2.5rem] border-[2px] border-black shadow-xl">
           <div className="flex items-center gap-5">
             <div 
               className="rounded-3xl  w-20 h-20 overflow-hidden flex items-center justify-center"
@@ -199,7 +201,7 @@ export default function UserGuildPage() {
             {isLeader && (
               <button 
                 onClick={() => setIsSettingsOpen(!isSettingsOpen)}
-                className="p-3 bg-white text-black border-2 border-black rounded-2xl hover:bg-zinc-100 transition-all shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] active:translate-x-1 active:translate-y-1 active:shadow-none"
+                className="p-3 bg-white text-black border-2 border-black rounded-2xl hover:bg-zinc-100 transition-all shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] active:translate-x-1 active:translate-y-1 active:shadow-none"
                 title="ตั้งค่ากิลด์"
               >
                 <Settings size={20} />
@@ -209,7 +211,7 @@ export default function UserGuildPage() {
               <button 
                 onClick={handleLeave}
                 disabled={isActionPending}
-                className="px-6 py-3 bg-white text-black border-2 border-black rounded-2xl font-thai font-black hover:bg-red-500 hover:text-white transition-all text-sm shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] active:translate-x-1 active:translate-y-1 active:shadow-none"
+                className="px-6 py-3 bg-white text-black border-2 border-black rounded-2xl font-thai font-black hover:bg-red-500 hover:text-white transition-all text-sm shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] active:translate-x-1 active:translate-y-1 active:shadow-none"
               >
                 ออกจากกิลด์
               </button>
@@ -276,7 +278,7 @@ export default function UserGuildPage() {
                     type="text" 
                     placeholder="เช่น พรุ่งนี้เจอกันตอนเที่ยงนะทีม!, สู้ๆ นะทุกคน"
                     maxLength={100}
-                    className="w-full bg-white border-2 border-black rounded-2xl py-4 px-6 text-black outline-none focus:border-[#DA0037] transition-all font-thai font-thai pr-20"
+                    className="w-full bg-white border-2 border-black rounded-2xl py-4 px-6 text-black outline-none focus:border-[#DA0037] transition-all font-thai pr-20"
                     value={selectedAnnouncement}
                     onChange={(e) => setSelectedAnnouncement(e.target.value)}
                   />
@@ -361,14 +363,14 @@ export default function UserGuildPage() {
             <div className="mt-10 flex justify-end gap-4">
               <button 
                 onClick={() => setIsSettingsOpen(false)}
-                className="px-6 py-2 text-zinc-500 font-bold font-thai"
+                className="px-6 py-2 text-black font-thai"
               >
                 ยกเลิก
               </button>
               <button 
                 onClick={handleSaveSettings}
                 disabled={isActionPending}
-                className="px-10 py-3 bg-black text-white rounded-2xl font-black font-thai shadow-[4px_4px_0px_0px_rgba(218,0,55,1)] active:translate-x-1 active:translate-y-1 active:shadow-none disabled:opacity-50"
+                className="px-10 py-3 bg-white text-black border-2 border-black rounded-2xl font-black font-thai shadow-[4px_4px_0px_0px_black] active:translate-x-1 active:translate-y-1 active:shadow-none disabled:opacity-50"
               >
                 บันทึกการเปลี่ยนแปลง
               </button>
@@ -444,79 +446,57 @@ export default function UserGuildPage() {
                 </div>
               )}
 
-              <div className="bg-[#DDD9] border-[2px] border-black rounded-[2rem] overflow-hidden shadow-lg">
-                {/* Desktop Table View */}
-                <div className="hidden md:block overflow-x-auto">
-                  <table className="w-full text-left font-thai">
-                    <thead>
-                      <tr className="border-b-2 border-black bg-white/50 text-[11px] text-black uppercase tracking-widest font-black">
-                        <th className="px-6 py-4">สมาชิกในทีม</th>
-                        <th className="px-6 py-4 text-center">ระดับชั้น</th>
-                        <th className="px-6 py-4 text-right">คะแนน</th>
-                        {isLeader && <th className="px-6 py-4 text-center">จัดการ</th>}
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-black/10">
-                      {approvedMembers.map((member) => (
-                        <tr key={member.user_id} className="hover:bg-white/40 transition-colors">
-                          <td className="px-6 py-4 text-black flex items-center gap-2">
-                            {String(member.user_id) === String(guildInfo?.leader_id) && <Crown size={14} className="text-yellow-600" />}
-                            <span className="font-bold">{member.student_fullname}</span>
-                          </td>
-                          <td className="px-6 py-4 text-center">
-                            <span className={`px-2 py-0.5 rounded-lg text-[12px] font-black ${isJuniorGrade(member.grade) ? 'text-blue-700 bg-blue-100' : 'text-purple-700 bg-purple-100'}`}>{member.grade}</span>
-                          </td>
-                          <td className="px-6 py-4 text-right font-black text-lg" style={{ color: guildInfo?.guild_color || "#DA0037" }}>{member.personal_points.toLocaleString()}</td>
-                          {isLeader && (
-                            <td className="px-6 py-4 text-center">
-                              {String(member.user_id) !== String(user.user_id) && (
-                                <button onClick={() => handleReject(member.user_id)} className="p-2 text-zinc-400 hover:text-red-500 transition-colors"><X size={16} /></button>
-                              )}
-                            </td>
-                          )}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+              <div className="bg-[#DDD9] border-[2px] border-black rounded-[2rem] p-6 shadow-lg">
+                <h3 className="text-black font-thai font-black mb-6 flex items-center gap-2 text-lg">
+                  <Users className="text-black" size={24} />
+                  รายชื่อสมาชิกในทีม
+                </h3>
 
-                {/* Mobile Card View */}
-                <div className="md:hidden divide-y divide-black/10">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   {approvedMembers.map((member) => (
-                    <div key={member.user_id} className="p-5 flex flex-col gap-4 bg-white/20">
-                      <div className="flex justify-between items-start">
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center border border-black/10 shadow-sm">
-                            <User size={18} className="text-black" />
+                    <Card
+                      key={member.user_id}
+                      className="relative border-2 border-black transition-all duration-100 ease-out shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-none bg-white overflow-hidden group"
+                    >
+                      <CardContent className="flex items-center space-x-4 p-4">
+                        <Avatar className="h-12 w-12 border-2 border-black shadow-sm">
+                          {/* ในระบบคุณยังไม่มีฟิลด์รูปโปรไฟล์ ผมเลยใช้เป็นไอคอน User พื้นฐานไปก่อนครับ */}
+                          <AvatarFallback className="bg-zinc-100 text-black font-black font-daruma">
+                            {member.student_fullname.charAt(0)}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-1.5">
+                            <p className="text-sm font-black text-black font-thai truncate">
+                              {member.student_fullname}
+                            </p>
+                            {String(member.user_id) === String(guildInfo?.leader_id) && (
+                              <Crown size={14} className="text-yellow-600 shrink-0" fill="currentColor" />
+                            )}
                           </div>
-                          <div>
-                            <p className="font-black text-black font-thai leading-tight">{member.student_fullname}</p>
-                            <div className="flex items-center gap-2 mt-1">
-                              <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded uppercase tracking-tighter ${isJuniorGrade(member.grade) ? 'text-blue-700 bg-blue-100' : 'text-purple-700 bg-purple-100'}`}>ชั้น {member.grade}</span>
-                              {String(member.user_id) === String(guildInfo?.leader_id) && (
-                                <span className="text-[9px] font-black uppercase text-[#DA0037] bg-[#DA0037]/10 px-1.5 py-0.5 rounded flex items-center gap-1">
-                                  <Crown size={8} fill="currentColor" /> Leader
-                                </span>
-                              )}
-                            </div>
+                          <div className="flex items-center gap-2">
+                            <p className="text-[10px] font-black text-zinc-500 font-thai uppercase tracking-tighter">
+                              ชั้น {member.grade}
+                            </p>
+                            <span className="text-zinc-300">|</span>
+                            <p className="text-[10px] font-black text-[#DA0037] font-daruma uppercase tracking-widest">
+                              {member.personal_points.toLocaleString()} PTS
+                            </p>
                           </div>
                         </div>
-                        <div className="text-right">
-                          <p className="text-xl font-black leading-none" style={{ color: guildInfo?.guild_color || "#DA0037" }}>
-                            {member.personal_points.toLocaleString()}
-                          </p>
-                          <p className="text-[8px] font-black text-black/40 uppercase tracking-widest mt-1">Points</p>
-                        </div>
-                      </div>
-                      {isLeader && String(member.user_id) !== String(user.user_id) && (
-                        <button 
-                          onClick={() => handleReject(member.user_id)}
-                          className="w-full py-2 bg-red-500/10 text-red-600 rounded-xl text-[10px] font-black uppercase tracking-widest border border-red-500/20 active:bg-red-500 active:text-white transition-all"
-                        >
-                          Remove Member
-                        </button>
-                      )}
-                    </div>
+
+                        {/* ปุ่มลบสมาชิก (สำหรับหัวหน้ากิลด์) */}
+                        {isLeader && String(member.user_id) !== String(user.user_id) && (
+                          <button 
+                            onClick={() => handleReject(member.user_id)}
+                            className="p-2 text-zinc-400 hover:text-red-500 hover:bg-red-50 rounded-full transition-all opacity-0 group-hover:opacity-100"
+                            title="ลบสมาชิก"
+                          >
+                            <Trash2 size={16} />
+                          </button>
+                        )}
+                      </CardContent>
+                    </Card>
                   ))}
                 </div>
               </div>
@@ -530,7 +510,7 @@ export default function UserGuildPage() {
               </div>
               <h2 className="text-3xl font-black mb-2 uppercase tracking-tighter font-thai">คุณยังไม่มีกิลด์</h2>
               <p className="text-black/60 font-thai font-bold mb-10 max-w-sm mx-auto">
-                เลือกเข้าร่วมกิลด์ที่เปิดรับอยู่ หรือสร้างกิลด์ใหม่ของคุณเองเพื่อเริ่มสะสมความดี
+                เลือกเข้าร่วมกิลด์ที่เปิดรับอยู่ หรือสร้างกิลด์ใหม่ (เฉพาะ ม.ปลาย) ของคุณเองเพื่อเริ่มสะสมความดี
               </p>
 
               <div className="flex justify-center gap-4 mb-4">

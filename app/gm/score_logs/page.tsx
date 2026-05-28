@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
+import UndoButton from "@/components/UndoButton";
 
 export default async function ScoreLogsPage() {
   const supabase = await createClient();
@@ -151,6 +152,14 @@ export default async function ScoreLogsPage() {
                       {formatThaiDate(log.created_at)}
                     </span>
                   </div>
+
+                  {/* 🗑️ ปุ่มยกเลิกและลบรายการ */}
+                  <UndoButton 
+                    scoreId={log.score_id} 
+                    userId={log.user_id} 
+                    questsId={log.quests_id} 
+                    photoId={log.photo_id} 
+                  />
           
                 </div>
               </div>

@@ -6,13 +6,15 @@ import { isJuniorGrade, isSeniorGrade } from "@/lib/utils";
 import { getSession } from "@/lib/session";
 
 /**
- * 🛡️ Server Actions สำหรับจัดการระบบกิลด์ฝั่งนักเรียน
- * บันทึกการทำงาน:
- * 1. joinGuild: ตรวจสอบโควตา ม.ต้น/ปลาย (5:5) ก่อนอนุญาตให้เข้ากิลด์
- * 2. leaveGuild: ออกจากกิลด์ปัจจุบัน
+ * 🛡️ Server Actions สำหรับจัดการระบบกิลด์ฝั่งนักเรียน (Security Enhanced)
  */
 
 export async function createGuild(userId: number, guildName: string, grade: string) {
+  const session = await getSession();
+  if (!session || String(session.id) !== String(userId)) {
+    return { success: false, message: "สิทธิ์การเข้าถึงไม่ถูกต้อง" };
+  }
+
   const supabase = await createAdminClient();
   const isSenior = isSeniorGrade(grade);
 
@@ -36,9 +38,9 @@ export async function createGuild(userId: number, guildName: string, grade: stri
     .from("guilds")
     .insert([{ 
       guilds_name: guildName, 
-      leader_id: isSenior ? userId : null,
-      guild_color: "#DA0037", // สีเริ่มต้น
-      guild_image: "Shield" // ไอคอนเริ่มต้น
+      leader_id: userId,
+      guild_color: "#DA0037", 
+      guild_image: "Shield" 
     }]);
 
   if (createError) {
@@ -51,7 +53,7 @@ export async function createGuild(userId: number, guildName: string, grade: stri
     .from("users")
     .update({ 
       guild_name: guildName,
-      is_guild_approved: true // ผู้สร้างเข้าได้ทันที
+      is_guild_approved: true 
     })
     .eq("user_id", userId);
 
@@ -62,15 +64,19 @@ export async function createGuild(userId: number, guildName: string, grade: stri
 
   return { 
     success: true, 
-    message: isSenior ? `ยินดีด้วย! คุณคือหัวหน้ากิลด์ ${guildName}` : `สร้างกิลด์ ${guildName} สำเร็จ! กรุณารอหัวหน้ากิลด์มาเข้าร่วม`
+    message: `ยินดีด้วย! คุณคือหัวหน้ากิลด์ ${guildName}`
   };
 }
 
 export async function joinGuild(userId: number, guildName: string, grade: string) {
+  const session = await getSession();
+  if (!session || String(session.id) !== String(userId)) {
+    return { success: false, message: "สิทธิ์การเข้าถึงไม่ถูกต้อง" };
+  }
+
   const supabase = await createAdminClient();
   const isSenior = isSeniorGrade(grade);
 
-  // 1. ตรวจสอบข้อมูลกิลด์จากตาราง guilds
   let { data: guild } = await supabase
     .from("guilds")
     .select("*")
@@ -81,7 +87,6 @@ export async function joinGuild(userId: number, guildName: string, grade: string
     return { success: false, message: "ไม่พบข้อมูลกิลด์นี้" };
   }
 
-  // 2. ตรวจสอบจำนวนสมาชิกในกิลด์ปัจจุบัน (จากตาราง users)
   const { count: memberCount } = await supabase
     .from("users")
     .select("*", { count: "exact", head: true })
@@ -94,18 +99,12 @@ export async function joinGuild(userId: number, guildName: string, grade: string
   let isApproved = false;
   let shouldBeLeader = false;
 
-  // 🦅 มีกิลด์อยู่แล้ว
   if (!guild.leader_id && isSenior) {
-    // ถ้าไม่มีหัวหน้า และเราเป็น ม.ปลาย -> ชิงตำแหน่งหัวหน้า
     await supabase.from("guilds").update({ leader_id: userId }).eq("guilds_name", guildName);
     isApproved = true;
     shouldBeLeader = true;
-  } else {
-    // ถ้ามีหัวหน้าแล้ว หรือเราเป็น ม.ต้น -> รออนุมัติ
-    isApproved = false;
   }
 
-  // 3. อัปเดตข้อมูลนักเรียน
   const { error: updateError } = await supabase
     .from("users")
     .update({ 
@@ -123,15 +122,19 @@ export async function joinGuild(userId: number, guildName: string, grade: string
     ? `ยินดีด้วย! คุณคือหัวหน้ากิลด์ ${guildName}`
     : isApproved 
       ? `เข้าร่วมกิลด์ ${guildName} สำเร็จ!` 
-      : `ส่งคำขอเข้าร่วมกิลด์ ${guildName} แล้ว กรุณารอการอนุมัติ`;
+      : `ส่งคำขอเข้าร่วมกิลด์ ${guildName} แล้ว กรุณารอการอนุมัติจากหัวหน้ากิลด์`;
 
   return { success: true, message: msg };
 }
 
 export async function leaveGuild(userId: number) {
+  const session = await getSession();
+  if (!session || String(session.id) !== String(userId)) {
+    return { success: false, message: "สิทธิ์การเข้าถึงไม่ถูกต้อง" };
+  }
+
   const supabase = await createAdminClient();
 
-  // 1. ตรวจสอบก่อนว่าคนที่ออกเป็นหัวหน้ากิลด์หรือไม่
   const { data: user } = await supabase
     .from("users")
     .select("guild_name")
@@ -146,26 +149,22 @@ export async function leaveGuild(userId: number) {
       .single();
 
     if (guild && String(guild.leader_id) === String(userId)) {
-      // 👑 กรณีที่เป็นหัวหน้ากิลด์: หา ม.ปลาย คนใหม่ที่คะแนนสูงสุด
       const { data: nextLeader } = await supabase
         .from("users")
         .select("user_id, grade")
         .eq("guild_name", user.guild_name)
         .eq("is_guild_approved", true)
-        .neq("user_id", userId) // ไม่รวมตัวเอง
+        .neq("user_id", userId)
         .order("personal_points", { ascending: false });
 
-      // กรองหา ม.ปลาย คนแรกในลิสต์ (คนที่มีคะแนนสูงสุด)
       const potentialLeader = nextLeader?.find(m => isSeniorGrade(m.grade));
 
       if (potentialLeader) {
-        // ส่งไม้ต่อให้ ม.ปลาย คนถัดไป
         await supabase
           .from("guilds")
           .update({ leader_id: potentialLeader.user_id })
           .eq("guilds_name", user.guild_name);
       } else {
-        // ถ้าไม่มี ม.ปลาย เหลือเลย ให้ตำแหน่งว่างไว้
         await supabase
           .from("guilds")
           .update({ leader_id: null })
@@ -174,7 +173,6 @@ export async function leaveGuild(userId: number) {
     }
   }
 
-  // 2. อัปเดตสถานะของคนที่ออก
   const { error } = await supabase
     .from("users")
     .update({ 
@@ -190,9 +188,6 @@ export async function leaveGuild(userId: number) {
   return { success: true, message: "คุณออกจากกิลด์เรียบร้อยแล้ว" };
 }
 
-/**
- * 👤 ดึงข้อมูลนักเรียนที่ล็อกอินอยู่ปัจจุบัน
- */
 export async function getCurrentUserAction() {
   const session = await getSession();
   if (!session || !session.id) return null;
@@ -207,10 +202,10 @@ export async function getCurrentUserAction() {
   return user;
 }
 
-/**
- * 👑 ดึงข้อมูลรายละเอียดของกิลด์ (เช่น ใครเป็นหัวหน้า)
- */
 export async function getGuildDetails(guildName: string) {
+  const session = await getSession();
+  if (!session) return null;
+
   const supabase = await createAdminClient();
   const { data } = await supabase
     .from("guilds")
@@ -220,11 +215,21 @@ export async function getGuildDetails(guildName: string) {
   return data;
 }
 
-/**
- * 🎨 อัปเดตการตั้งค่ากิลด์ (เฉพาะหัวหน้ากิลด์)
- */
 export async function updateGuildSettings(guildName: string, color: string, iconName: string, logoColor: string, announcement?: string) {
+  const session = await getSession();
+  if (!session) return { success: false, message: "กรุณาเข้าสู่ระบบ" };
+
   const supabase = await createAdminClient();
+
+  const { data: guild } = await supabase
+    .from("guilds")
+    .select("leader_id")
+    .eq("guilds_name", guildName)
+    .single();
+
+  if (!guild || String(guild.leader_id) !== String(session.id)) {
+    return { success: false, message: "เฉพาะหัวหน้ากิลด์เท่านั้นที่จัดการส่วนนี้ได้" };
+  }
 
   const { error } = await supabase
     .from("guilds")
@@ -242,8 +247,21 @@ export async function updateGuildSettings(guildName: string, color: string, icon
   revalidatePath("/admin/guilds");
   return { success: true, message: "บันทึกการตั้งค่ากิลด์เรียบร้อยแล้ว" };
 }
+
 export async function approveMember(userId: number) {
+  const session = await getSession();
+  if (!session) return { success: false, message: "กรุณาเข้าสู่ระบบ" };
+
   const supabase = await createAdminClient();
+
+  const { data: targetUser } = await supabase.from("users").select("guild_name").eq("user_id", userId).single();
+  if (!targetUser?.guild_name) return { success: false, message: "ไม่พบข้อมูลสมาชิก" };
+
+  const { data: guild } = await supabase.from("guilds").select("leader_id").eq("guilds_name", targetUser.guild_name).single();
+  if (!guild || String(guild.leader_id) !== String(session.id)) {
+    return { success: false, message: "คุณไม่มีสิทธิ์อนุมัติสมาชิก" };
+  }
+
   const { error } = await supabase
     .from("users")
     .update({ is_guild_approved: true })
@@ -254,11 +272,25 @@ export async function approveMember(userId: number) {
   return { success: true };
 }
 
-/**
- * ❌ ปฏิเสธหรือเชิญสมาชิกออกจากกิลด์
- */
 export async function rejectMember(userId: number) {
+  const session = await getSession();
+  if (!session) return { success: false, message: "กรุณาเข้าสู่ระบบ" };
+
   const supabase = await createAdminClient();
+
+  const isSelf = String(session.id) === String(userId);
+  
+  if (!isSelf) {
+    const { data: targetUser } = await supabase.from("users").select("guild_name").eq("user_id", userId).single();
+    if (!targetUser?.guild_name) return { success: false, message: "ไม่พบข้อมูลสมาชิก" };
+
+    const { data: guild } = await supabase.from("guilds").select("leader_id").eq("guilds_name", targetUser.guild_name).single();
+    
+    if (!guild || String(guild.leader_id) !== String(session.id)) {
+      return { success: false, message: "คุณไม่มีสิทธิ์ดำเนินการนี้" };
+    }
+  }
+
   const { error } = await supabase
     .from("users")
     .update({ 
