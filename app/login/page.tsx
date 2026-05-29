@@ -53,7 +53,7 @@ function LoginForm() {
         กลับสู่หน้าหลัก
       </Link>
 
-      <div className="bg-white p-8 rounded-3xl shadow-2xl border-[2px] border-black">
+      <div className="bg-white p-8 rounded shadow-2xl border-[8px] border-black shadow-[0.9rem_0.9rem_#121212]">
         <h1 className="text-[22px]  text-center mb-2 text-black tracking-tight font-daruma">Moral Quest Log in</h1>
         <h6 className="text-[10px] font-black font-thai text-center mb-8 text-black uppercase tracking-[0.1em]"></h6>
 
@@ -71,7 +71,7 @@ function LoginForm() {
               id="studentName"
               type="text"
               placeholder=""
-              className="rounded-xl px-4 py-3.5 bg-gray-50 border border-black focus:ring-2 focus:ring-black focus:bg-white outline-none transition-all text-black font-medium"
+              className="rounded- px-4 py-3.5 bg-gray-50 border-2 border-black focus:ring-2 focus:ring-black focus:bg-white outline-none transition-all text-black font-medium"
               value={studentName}
               onChange={(e) => setStudentName(e.target.value)}
               required
@@ -85,7 +85,7 @@ function LoginForm() {
               id="studentId"
               type={showPassword ? "text" : "password"}
               placeholder=""
-              className="w-full rounded-xl px-4 py-3.5 bg-gray-50 border border-black focus:ring-2 focus:ring-black focus:bg-white outline-none transition-all text-black font-medium"
+              className="w-full rounded- px-4 py-3.5 bg-gray-50 border-2 border-black focus:ring-2 focus:ring-black focus:bg-white outline-none transition-all text-black font-medium"
               value={studentId}
               onChange={(e) => setStudentId(e.target.value)}
               required
@@ -117,8 +117,8 @@ function LoginForm() {
           <button
             type="submit"
             disabled={isLoading}
-            className="bg-black text-white py-4 rounded-2xl mt-4  hover:text-white active:scale-[0.98] 
-            transition-all disabled:bg-black font-thai text-sm uppercase tracking-widest "
+            className="bg-black border-4 border-black text-white py-4 rounded- mt-4  hover:text-white active:scale-[0.98] 
+            transition-all font-thai text-sm uppercase tracking-widest "
           >
             {isLoading ? "กำลังตรวจสอบข้อมูล..." : "เข้าสู่ระบบ"}
           </button>

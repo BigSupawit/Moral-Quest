@@ -164,7 +164,7 @@ export default function UserGuildPage() {
   const totalPoints = approvedMembers.reduce((sum, m) => sum + (m.personal_points || 0), 0);
 
   return (
-    <div className="min-h-screen bg-graph-paper text-white flex flex-col items-center p-4 md:p-12 font-sans overflow-x-hidden relative">
+    <div className="min-h-screen bg-[#E7F2EF] text-white flex flex-col items-center p-4 md:p-12 font-sans overflow-x-hidden relative">
       <div className="absolute inset-0 bg-white/20 pointer-events-none"></div>
       <div className="max-w-4xl mx-auto mb-10 w-full relative z-10">
         <Link href="/user" className="inline-flex items-center gap-2 font-thai text-black transition-colors mb-6">

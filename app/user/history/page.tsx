@@ -19,7 +19,7 @@ export default async function MyHistoryPage() {
   }
 
   const session = await decrypt(mqSession.value);
-  if (!session || session.role !== "user") {
+  if (!session || (session.role !== "user" && session.role !== "admin")) {
     redirect("/login");
   }
 

@@ -70,6 +70,7 @@ interface LogEntry {
   score_id: number;
   quests_id: number;
   created_at: string;
+  gm_name?: string;
   frame_style?: string;
   quests?: QuestData | QuestData[];
   photo?: PhotoData | PhotoData[];
@@ -183,6 +184,11 @@ const DiaryPageContent = ({
         <p className={`text-sm font-jersey leading-relaxed relative ${theme.textColor}`}>
           {description || "ไม่มีคำบรรยายเพิ่มเติม"}
         </p>
+        {log.gm_name && (
+          <p className={`mt-4 text-[10px] font-thai font-black uppercase tracking-wider opacity-60 ${theme.textColor}`}>
+            สภานักเรียน: {log.gm_name}
+          </p>
+        )}
       </div>
 
       <div className="pt-4 border-t border-black/5 mt-auto flex items-center justify-between">

@@ -35,7 +35,7 @@ export default async function GMPage() {
   const uniqueActiveUsers = new Set(activeLogs?.map(log => log.user_id)).size;
 
   return (
-    <div className="min-h-screen bg-[#E7F2EF] text-white flex flex-col items-center 
+    <div className="min-h-screen bg-graph-paper text-white flex flex-col items-center 
     p-6 md:p-12 font-sans overflow-hidden">
       {/* 
         📝 อธิบาย Tailwind (โครงสร้างหลัก):
@@ -47,7 +47,7 @@ export default async function GMPage() {
         <div className="flex items-center gap-3">
           {/* shadow-[0_0_20px_-5px_...]: การทำเงาเรืองแสงรอบกล่องไอคอน */}
          <Link href="/" className="flex items-center gap-2 font-daruma text-[40px]  
-         tracking-tighter text-[#FF0066] font-black">
+         tracking-tighter text-black font-black">
           GM Dashboard
         </Link>
         </div>

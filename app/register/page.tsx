@@ -27,7 +27,7 @@ function MainContent() {
 
   return (
     <div className="flex-1 w-full flex flex-col items-center p-4 md:p-8">
-      <div className="animate-in flex-1 flex flex-col gap-6 w-full max-w-md bg-white p-8 rounded-2xl shadow-2xl border-[2px] border-black mt-4 md:mt-10">
+      <div className="animate-in flex-1 flex flex-col gap-6 w-full max-w-md bg-white p-8 rounded- border-8 border-black mt-4 md:mt-10">
         <form action={formAction} className="flex flex-col gap-6">
           <div className="text-center">
             <h1 className="text-[25px] font-extrabold text-black font-daruma">
@@ -50,7 +50,7 @@ function MainContent() {
               </label>
               <input
                 id="studentname"
-                className="rounded-lg px-4 py-3 bg-gray-50 border border-black focus:ring-2 focus:ring-black focus:bg-white outline-none transition-all text-black"
+                className="rounded- px-4 py-3 bg-gray-50 border-2 border-black focus:ring-2 focus:ring-black focus:bg-white outline-none transition-all text-black"
                 name="studentname"
                 placeholder="เช่น student01"
                 required
@@ -73,9 +73,9 @@ function MainContent() {
                 <input
                   type={showPassword ? "text" : "password"}
                   id="studentid"
-                  className="w-full rounded-lg px-4 py-3 bg-gray-50 border border-black focus:ring-2 focus:ring-black focus:bg-white outline-none transition-all text-black"
+                  className="w-full rounded- px-4 py-3 bg-gray-50 border-2 border-black focus:ring-2 focus:ring-black focus:bg-white outline-none transition-all text-black"
                   name="studentid"
-                  placeholder="รหัสผ่านที่นักเรียนจำได้"
+                  placeholder=""
                   required
                 />
               </div>
@@ -112,7 +112,7 @@ function MainContent() {
               </label>
               <input
                 id="studentfullname"
-                className="rounded-lg px-4 py-3 bg-gray-50 border border-black focus:ring-2 focus:ring-black focus:bg-white outline-none transition-all text-black"
+                className="rounded- px-4 py-3 bg-gray-50 border-2 border-black focus:ring-2 focus:ring-black focus:bg-white outline-none transition-all text-black"
                 name="studentfullname"
                 placeholder="ด.ช. สมชาย รักดี"
                 required
@@ -131,7 +131,7 @@ function MainContent() {
                   id="grade"
                   name="grade"
                   defaultValue=""
-                  className="rounded-lg px-4 py-3 bg-gray-50 border border-black focus:ring-2 focus:ring-black outline-none cursor-pointer text-black w-full"
+                  className="rounded- px-4 py-3 bg-gray-50 border-2 border-black focus:ring-2 focus:ring-black outline-none cursor-pointer text-black w-full"
                   required
                 >
                   <option value="" disabled>
@@ -161,7 +161,7 @@ function MainContent() {
             <button
               type="submit"
               disabled={isPending}
-              className="bg-black text-white py-4 rounded-xl mt-4  active:scale-[0.98] disabled:scale-100 transition-all font-thai"
+              className="bg-black text-white py-4 rounded- mt-4  active:scale-[0.98] disabled:scale-100 transition-all font-thai"
             >
               {isPending ? "กำลังบันทึกข้อมูล..." : "สมัครสมาชิกเลย"}
             </button>

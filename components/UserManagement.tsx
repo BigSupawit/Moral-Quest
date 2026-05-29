@@ -21,8 +21,10 @@ export default function UserManagement() {
   const [guildMeta, setGuildMeta] = useState<Record<string, any>>({});
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
-  const [itemsPerPage] = useState(5);
-  const [numberOfUsers, setNumberOfUsers] = useState(0);
+  const [itemsPerPage] = useState(10);
+  const [itemsPerPageGuild] = useState(5);
+  const [totalItems, setTotalItems] = useState(0);
+
   const [isLoading, setIsLoading] = useState(true);
 
   const fetchGuildMeta = async () => {
@@ -57,16 +59,20 @@ export default function UserManagement() {
     }
 
     setUsers(data || []);
-    setNumberOfUsers(count || 0);
+    setTotalItems(count || 0);
     setIsLoading(false);
   };
 
   const fetchGuilds = async () => {
     setIsLoading(true);
-    const { data, error } = await supabase
+    const { data, error, count } = await supabase
       .from("guild_scores")
-      .select("*")
-      .order("total_points", { ascending: false });
+      .select("*", { count: "exact" })
+      .order("total_points", { ascending: false })
+      .range(
+        (page - 1) * itemsPerPageGuild,
+        page * itemsPerPageGuild - 1,
+      );
 
     if (error) {
       console.error("error", error);
@@ -75,6 +81,7 @@ export default function UserManagement() {
     }
 
     setGuilds(data || []);
+    setTotalItems(count || 0);
     setIsLoading(false);
   };
 
@@ -119,7 +126,14 @@ export default function UserManagement() {
     setPage(1); // 👈 รีเซ็ตไปหน้าแรกเสมอเมื่อค้นหาใหม่
   };
 
-  const totalPages = Math.max(1, Math.ceil(numberOfUsers / itemsPerPage));
+  const handleTabChange = (tab: "individual" | "guild") => {
+    setActiveTab(tab);
+    setPage(1);
+    setSearch("");
+  };
+
+  const currentItemsPerPage = activeTab === "individual" ? itemsPerPage : itemsPerPageGuild;
+  const totalPages = Math.max(1, Math.ceil(totalItems / currentItemsPerPage));
 
   // ฟังก์ชันช่วยเลือกสีและไอคอนตามอันดับ
   const getRankStyle = (rank: number) => {
@@ -148,9 +162,9 @@ export default function UserManagement() {
   return (
     <div className="w-full flex flex-col gap-8 opacity-100">
       {/* 📱 Tab Switcher - Mobile Optimized */}
-      <div className="flex p-2 bg-white border-black border-2 rounded-[25] max-w-md mx-auto w-full ">
+      <div className="flex p-2  border-black  rounded-[15] max-w-md mx-auto w-full ">
         <button
-          onClick={() => setActiveTab("individual")}
+          onClick={() => handleTabChange("individual")}
           className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-thai transition-all ${
             activeTab === "individual"
               ? "bg-[#FF88BA] text-white shadow-[0.15rem_0.15rem_#000000]"
@@ -161,7 +175,7 @@ export default function UserManagement() {
           อันดับนักเรียน
         </button>
         <button
-          onClick={() => setActiveTab("guild")}
+          onClick={() => handleTabChange("guild")}
           className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-thai transition-all ${
             activeTab === "guild"
               ? "bg-[#FF88BA] text-white shadow-[0.15rem_0.15rem_#000000]"
@@ -177,7 +191,7 @@ export default function UserManagement() {
       {activeTab === "individual" && (
         <div className="relative group max-w-2xl mx-auto w-full px-2 md:px-0">
           <div className="absolute inset-0 blur-xl opacity-0 group-focus-within:opacity-100 transition-opacity rounded-full"></div>
-          <div className="relative flex gap-2 p-1.5 bg-white border-2 border-black rounded-[10] items-center pl-5 pr-5 shadow-[0.15rem_0.15rem_black]">
+          <div className="relative flex gap-2 p-1.5 bg-white border-2 border-black rounded- items-center pl-5 pr-5 shadow-[0.2rem_0.2rem_#121212]">
             <Search className="text-zinc-500 shrink-0" size={18} />
             <input
               className="flex-1 bg-transparent border-none font-thai outline-none text-black placeholder:text-zinc-600 py-2.5 text-base"
@@ -316,13 +330,12 @@ export default function UserManagement() {
                 )}
               </>
             ) : (
-              /* 🛡️ Guild Tab Content */
               <>
                 {guilds.length === 0 ? (
                   <div className="text-center py-20 text-zinc-600 font-thai">ยังไม่มีข้อมูลกิลด์ในขณะนี้</div>
                 ) : (
                   guilds.map((guild: any, index: number) => {
-                    const currentRank = index + 1;
+                    const currentRank = (page - 1) * itemsPerPageGuild + index + 1;
                     const style = getRankStyle(currentRank);
                     return (
                       <div 
@@ -423,35 +436,35 @@ export default function UserManagement() {
         )}
       </main>
 
-      {/* 📄 Pagination - Only show on Individual Tab */}
-      {activeTab === "individual" && (
-        <div className="mt-8 flex flex-col md:flex-row items-center justify-between gap-6 border-t border-zinc-900 pt-8">
-          <div className="text-sm font-thai text-black flex items-center gap-2">
-            แสดงหน้า <span className="text-black font-thai">{page}</span> จาก <span className="text-white font-bold">{totalPages}</span>
-            <span className="mx-2 text-white">|</span>
-            <span className="text-black">นักเรียนเข้าร่วม {numberOfUsers} คน</span>
-          </div>
-          
-          <div className="flex gap-2">
-            <button
-              onClick={() => setPage(page - 1)}
-              disabled={page <= 1}
-              className="flex items-center gap-2 px-5 py-2 rounded-xl bg-white border-[2px] border-black text-black 
-              transition-all disabled:opacity-30 disabled:cursor-not-allowed text-sm font-thai"
-            >
-              <ChevronLeft size={16} /> กลับ
-            </button>
-            <button
-              onClick={() => setPage(page + 1)}
-              disabled={page >= totalPages}
-              className="flex items-center gap-2 px-5 py-2 rounded-xl bg-white border-[2px] border-black 
-              text-black transition-all disabled:opacity-30 disabled:cursor-not-allowed text-sm font-thai"
-            >
-              ต่อ <ChevronRight size={16} />
-            </button>
-          </div>
+      {/* 📄 Pagination - Show for both tabs */}
+      <div className="mt-8 flex flex-col md:flex-row items-center justify-between gap-6 border-t border-zinc-900 pt-8">
+        <div className="text-sm font-thai text-black flex items-center gap-2">
+          แสดงหน้า <span className="text-black font-thai">{page}</span> จาก <span className="text-white font-bold">{totalPages}</span>
+          <span className="mx-2 text-white">|</span>
+          <span className="text-black">
+            {activeTab === "individual" ? "นักเรียนเข้าร่วม" : "กิลด์ทั้งหมด"} {totalItems} {activeTab === "individual" ? "คน" : "กิลด์"}
+          </span>
         </div>
-      )}
+        
+        <div className="flex gap-2">
+          <button
+            onClick={() => setPage(page - 1)}
+            disabled={page <= 1}
+            className="flex items-center gap-2 px-5 py-2 rounded-xl bg-white border-[2px] border-black text-black 
+            transition-all disabled:opacity-30 disabled:cursor-not-allowed text-sm font-thai"
+          >
+            <ChevronLeft size={16} /> กลับ
+          </button>
+          <button
+            onClick={() => setPage(page + 1)}
+            disabled={page >= totalPages}
+            className="flex items-center gap-2 px-5 py-2 rounded-xl bg-white border-[2px] border-black 
+            text-black transition-all disabled:opacity-30 disabled:cursor-not-allowed text-sm font-thai"
+          >
+            ต่อ <ChevronRight size={16} />
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

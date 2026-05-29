@@ -22,8 +22,8 @@ export default async function GMLayout({
   // 2. ถอดรหัส JWT และเช็ค Role
   const session = await decrypt(mqSessionCookie.value);
   
-  if (!session || session.role !== "gm") {
-    // ถ้าไม่ใช่ GM หรือ Token ปลอม/หมดอายุ ให้ดีดออกทันที
+  if (!session || (session.role !== "gm" && session.role !== "admin")) {
+    // ถ้าไม่ใช่ GM หรือ Admin หรือ Token ปลอม/หมดอายุ ให้ดีดออกทันที
     redirect("/login");
   }
 

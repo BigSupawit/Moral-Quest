@@ -49,7 +49,7 @@ export default async function Index() {
               className="flex items-center gap-2 px-4 py-2 bg-white border-2 border-black 
               rounded-full transition-all text-xs md:text-sm font-jersey active:scale-95 shadow-[0.1rem_0.1rem_#121212]"
             >
-              📦{" "}
+              📓{" "}
               <span className="hidden sm:inline text-black">ประวัติของฉัน</span>
             </Link>
 
