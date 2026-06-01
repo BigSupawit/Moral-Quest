@@ -445,15 +445,31 @@ export default function HistoryBook({
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-4">
                   <label className="block text-[10px] font-black uppercase tracking-widest text-zinc-400 mb-2 font-thai">สีหน้าปก</label>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex flex-wrap gap-2 items-center">
                     {["#DA0037", "#1E40AF", "#065F46", "#581C87", "#78350F", "#171717"].map((c) => (
                       <button
                         key={c}
                         onClick={() => setCoverColor(c)}
-                        className={`w-8 h-8 rounded-xl border-2 transition-all ${coverColor === c ? "border-black scale-110 shadow-lg" : "border-transparent"}`}
+                        className={`w-8 h-8 rounded-xl border-2 transition-all ${coverColor.toUpperCase() === c.toUpperCase() ? "border-black scale-110 shadow-lg" : "border-transparent"}`}
                         style={{ backgroundColor: c }}
                       />
                     ))}
+                    {/* Custom Color Picker Button */}
+                    <div className="relative w-8 h-8 rounded-xl overflow-hidden border-2 border-dashed border-zinc-300 hover:border-black transition-all shadow-sm cursor-pointer group">
+                      <input
+                        type="color"
+                        value={coverColor}
+                        onChange={(e) => setCoverColor(e.target.value)}
+                        className="absolute inset-0 w-[150%] h-[150%] -top-1/4 -left-1/4 cursor-pointer opacity-0 z-10"
+                        title="เลือกสีตามใจชอบ"
+                      />
+                      <div 
+                        className="absolute inset-0 pointer-events-none flex items-center justify-center transition-all group-hover:scale-110"
+                        style={{ backgroundColor: coverColor }}
+                      >
+                        <Palette size={12} className="text-white mix-blend-difference drop-shadow-md" />
+                      </div>
+                    </div>
                   </div>
                   <label className="block text-[10px] font-black uppercase tracking-widest text-zinc-400 mt-4 mb-2 font-thai">หัวข้อหน้าปก</label>
                   <input
@@ -461,8 +477,36 @@ export default function HistoryBook({
                     value={bookTitle}
                     onChange={(e) => setBookTitle(e.target.value)}
                     maxLength={20}
-                    className="w-full bg-zinc-100 border-2 border-zinc-200 rounded-2xl py-2 px-4 outline-none focus:border-black transition-all font-thai font-bold text-black"
+                    className="w-full bg-zinc-100 border-2 border-zinc-200 rounded-2xl py-2 px-4 outline-none focus:border-black transition-all font-thai font-bold text-black mb-3"
                   />
+                  
+                  <label className="block text-[10px] font-black uppercase tracking-widest text-zinc-400 mb-2 font-thai">สีของหัวข้อ</label>
+                  <div className="flex flex-wrap gap-2 items-center">
+                    {["#FFFFFF", "#000000", "#DA0037", "#F59E0B", "#10B981", "#3B82F6"].map((c) => (
+                      <button
+                        key={c}
+                        onClick={() => setTitleColor(c)}
+                        className={`w-6 h-6 rounded-lg border-2 transition-all ${titleColor.toUpperCase() === c.toUpperCase() ? "border-black scale-110 shadow-md" : "border-transparent"}`}
+                        style={{ backgroundColor: c }}
+                      />
+                    ))}
+                    {/* Custom Title Color Picker */}
+                    <div className="relative w-6 h-6 rounded-lg overflow-hidden border-2 border-dashed border-zinc-300 hover:border-black transition-all shadow-sm cursor-pointer group">
+                      <input
+                        type="color"
+                        value={titleColor}
+                        onChange={(e) => setTitleColor(e.target.value)}
+                        className="absolute inset-0 w-[150%] h-[150%] -top-1/4 -left-1/4 cursor-pointer opacity-0 z-10"
+                        title="เลือกสีหัวข้อตามใจชอบ"
+                      />
+                      <div 
+                        className="absolute inset-0 pointer-events-none flex items-center justify-center transition-all group-hover:scale-110"
+                        style={{ backgroundColor: titleColor }}
+                      >
+                        <Brush size={10} className="text-white mix-blend-difference" />
+                      </div>
+                    </div>
+                  </div>
                 </div>
                 <div className="space-y-4">
                   <label className="block text-[10px] font-black uppercase tracking-widest text-zinc-400 mb-2 font-thai">รูปแบบกระดาษ</label>

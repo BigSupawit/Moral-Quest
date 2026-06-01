@@ -2,20 +2,63 @@
 
 import { redirect } from "next/navigation";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";  // เพิ่ม headers
 import { encrypt } from "@/lib/session";
 import bcrypt from "bcryptjs";
 import { loginSchema } from "@/lib/validations";
 
-/**
- * 🚀 ฟังก์ชันสำหรับ Login (Server Action) พร้อมระบบ Auto-Migration รหัสผ่าน
- */
+// Rate limit store
+const ipAttempts = new Map<string, { count: number; resetAt: number }>();
+
+function checkIpRateLimit(ip: string): boolean {
+  const now = Date.now();
+  const record = ipAttempts.get(ip);
+  if (!record || now > record.resetAt) {
+    ipAttempts.set(ip, { count: 1, resetAt: now + 60_000 });
+    return true;
+  }
+  if (record.count >= 10) return false;
+  record.count++;
+  return true;
+}
+
+// Cookie options รวมไว้ที่เดียว แก้ง่าย
+const cookieOptions = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === "production",
+  sameSite: "lax" as const,   // เปลี่ยนกลับเป็น lax — strict ทำให้ redirect พัง
+  maxAge: 60 * 60 * 8,
+  path: "/",
+};
+
 export async function loginAction(formData: {
   studentName: string;
   studentId: string;
 }) {
   const { studentName, studentId } = formData;
-  const supabase = await createClient(); 
+
+  // ตรวจ Rate Limit ก่อนเลย
+  const headersList = await headers();
+  const ip =
+    headersList.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    headersList.get("x-real-ip") ||
+    "unknown";
+
+  if (!checkIpRateLimit(ip)) {
+    return {
+      success: false,
+      message: "ลองเข้าสู่ระบบบ่อยเกินไป กรุณารอ 1 นาทีแล้วลองใหม่",
+    };
+  }
+
+  // ตรวจ Origin (ป้องกัน CSRF)
+  const origin = headersList.get("origin");
+  const host = headersList.get("host");
+  if (origin && host && !origin.includes(host)) {
+    return { success: false, message: "คำขอไม่ถูกต้อง" };
+  }
+
+  const supabase = await createClient();
   const supabaseAdmin = await createAdminClient();
   const cookieStore = await cookies();
 
@@ -29,7 +72,7 @@ export async function loginAction(formData: {
   }
 
   try {
-    // 1. 🔍 ตรวจสอบในตาราง users (นักเรียน)
+    // ตรวจสอบ users
     const { data: studentData } = await supabase
       .from("users")
       .select("*")
@@ -37,9 +80,17 @@ export async function loginAction(formData: {
       .maybeSingle();
 
     if (studentData) {
-      if (studentData.locked_until && new Date(studentData.locked_until).getTime() > new Date().getTime()) {
-        const remainingMinutes = Math.ceil((new Date(studentData.locked_until).getTime() - new Date().getTime()) / (1000 * 60));
-        return { success: false, message: `บัญชีถูกระงับชั่วคราว ลองใหม่ในอีก ${remainingMinutes} นาที` };
+      if (
+        studentData.locked_until &&
+        new Date(studentData.locked_until).getTime() > Date.now()
+      ) {
+        const remainingMinutes = Math.ceil(
+          (new Date(studentData.locked_until).getTime() - Date.now()) / 60000
+        );
+        return {
+          success: false,
+          message: `บัญชีถูกระงับชั่วคราว ลองใหม่ในอีก ${remainingMinutes} นาที`,
+        };
       }
 
       let isPasswordMatch = false;
@@ -49,7 +100,6 @@ export async function loginAction(formData: {
       if (storedPassword.startsWith("$2b$") || storedPassword.startsWith("$2a$")) {
         isPasswordMatch = await bcrypt.compare(studentId, storedPassword);
       } else {
-        // 🛠️ กรณีรหัสเดิมเป็น Plain Text (เพื่อการเปลี่ยนผ่าน)
         isPasswordMatch = studentId === storedPassword;
         shouldMigrate = isPasswordMatch;
       }
@@ -59,11 +109,18 @@ export async function loginAction(formData: {
         if (shouldMigrate) {
           updateData.student_password = await bcrypt.hash(studentId, 10);
         }
-        await supabaseAdmin.from("users").update(updateData).eq("user_id", studentData.user_id);
+        await supabaseAdmin
+          .from("users")
+          .update(updateData)
+          .eq("user_id", studentData.user_id);
 
-        const sessionData = { id: studentData.user_id, role: "user", name: studentData.student_fullname };
+        const sessionData = {
+          id: studentData.user_id,
+          role: "user",
+          name: studentData.student_fullname,
+        };
         const encryptedSession = await encrypt(sessionData);
-        cookieStore.set("mq-session-v2", encryptedSession, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", maxAge: 60 * 60 * 24, path: "/" });
+        cookieStore.set("mq-session-v2", encryptedSession, cookieOptions);
         return { success: true, role: "user" };
       } else {
         const newAttempts = (studentData.failed_attempts || 0) + 1;
@@ -73,12 +130,21 @@ export async function loginAction(formData: {
           lockUntil.setMinutes(lockUntil.getMinutes() + 5);
           failUpdate.locked_until = lockUntil.toISOString();
         }
-        await supabaseAdmin.from("users").update(failUpdate).eq("user_id", studentData.user_id);
-        return { success: false, message: newAttempts >= 5 ? "บัญชีถูกระงับ 5 นาที" : `รหัสผ่านไม่ถูกต้อง (เหลืออีก ${5 - newAttempts} ครั้ง)` };
+        await supabaseAdmin
+          .from("users")
+          .update(failUpdate)
+          .eq("user_id", studentData.user_id);
+        return {
+          success: false,
+          message:
+            newAttempts >= 5
+              ? "บัญชีถูกระงับ 5 นาที"
+              : `รหัสผ่านไม่ถูกต้อง (เหลืออีก ${5 - newAttempts} ครั้ง)`,
+        };
       }
     }
 
-    // 2. 🛡️ ตรวจสอบในตาราง gm (สภานักเรียน)
+    // ตรวจสอบ gm
     const { data: gmData } = await supabase
       .from("gm")
       .select("*")
@@ -86,7 +152,10 @@ export async function loginAction(formData: {
       .maybeSingle();
 
     if (gmData) {
-      if (gmData.locked_until && new Date(gmData.locked_until).getTime() > new Date().getTime()) {
+      if (
+        gmData.locked_until &&
+        new Date(gmData.locked_until).getTime() > Date.now()
+      ) {
         return { success: false, message: "บัญชี GM ถูกระงับชั่วคราว" };
       }
 
@@ -106,11 +175,18 @@ export async function loginAction(formData: {
         if (shouldMigrate) {
           updateData.gm_password = await bcrypt.hash(studentId, 10);
         }
-        await supabaseAdmin.from("gm").update(updateData).eq("gm_id", gmData.gm_id);
+        await supabaseAdmin
+          .from("gm")
+          .update(updateData)
+          .eq("gm_id", gmData.gm_id);
 
-        const sessionData = { id: gmData.gm_id, role: "gm", name: gmData.gm_name || "GM Admin" };
+        const sessionData = {
+          id: gmData.gm_id,
+          role: "gm",
+          name: gmData.gm_name || "GM Admin",
+        };
         const encryptedSession = await encrypt(sessionData);
-        cookieStore.set("mq-session-v2", encryptedSession, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", maxAge: 60 * 60 * 24, path: "/" });
+        cookieStore.set("mq-session-v2", encryptedSession, cookieOptions);
         return { success: true, role: "gm" };
       } else {
         const newAttempts = (gmData.failed_attempts || 0) + 1;
@@ -120,12 +196,15 @@ export async function loginAction(formData: {
           lockUntil.setMinutes(lockUntil.getMinutes() + 15);
           failUpdate.locked_until = lockUntil.toISOString();
         }
-        await supabaseAdmin.from("gm").update(failUpdate).eq("gm_id", gmData.gm_id);
-        return { success: false, message: `รหัสผ่าน GM ไม่ถูกต้อง` };
+        await supabaseAdmin
+          .from("gm")
+          .update(failUpdate)
+          .eq("gm_id", gmData.gm_id);
+        return { success: false, message: "รหัสผ่าน GM ไม่ถูกต้อง" };
       }
     }
 
-    // 3. 🛡️ ตรวจสอบในตาราง admin (คุณครู)
+    // ตรวจสอบ admin
     const { data: adminData } = await supabaseAdmin
       .from("admin")
       .select("*")
@@ -133,7 +212,10 @@ export async function loginAction(formData: {
       .maybeSingle();
 
     if (adminData) {
-      if (adminData.locked_until && new Date(adminData.locked_until).getTime() > new Date().getTime()) {
+      if (
+        adminData.locked_until &&
+        new Date(adminData.locked_until).getTime() > Date.now()
+      ) {
         return { success: false, message: "บัญชี Admin ถูกระงับชั่วคราว" };
       }
 
@@ -141,7 +223,10 @@ export async function loginAction(formData: {
       let shouldMigrate = false;
       const storedAdminPassword = adminData.admin_password || "";
 
-      if (storedAdminPassword.startsWith("$2b$") || storedAdminPassword.startsWith("$2a$")) {
+      if (
+        storedAdminPassword.startsWith("$2b$") ||
+        storedAdminPassword.startsWith("$2a$")
+      ) {
         isAdminPasswordMatch = await bcrypt.compare(studentId, storedAdminPassword);
       } else {
         isAdminPasswordMatch = studentId === storedAdminPassword;
@@ -153,11 +238,18 @@ export async function loginAction(formData: {
         if (shouldMigrate) {
           updateData.admin_password = await bcrypt.hash(studentId, 10);
         }
-        await supabaseAdmin.from("admin").update(updateData).eq("id", adminData.id);
+        await supabaseAdmin
+          .from("admin")
+          .update(updateData)
+          .eq("id", adminData.id);
 
-        const sessionData = { id: adminData.id, role: "admin", name: adminData.admin_name || "Admin" };
+        const sessionData = {
+          id: adminData.id,
+          role: "admin",
+          name: adminData.admin_name || "Admin",
+        };
         const encryptedSession = await encrypt(sessionData);
-        cookieStore.set("mq-session-v2", encryptedSession, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", maxAge: 60 * 60 * 24, path: "/" });
+        cookieStore.set("mq-session-v2", encryptedSession, cookieOptions);
         return { success: true, role: "admin" };
       } else {
         const newAttempts = (adminData.failed_attempts || 0) + 1;
@@ -167,15 +259,17 @@ export async function loginAction(formData: {
           lockUntil.setMinutes(lockUntil.getMinutes() + 15);
           failUpdate.locked_until = lockUntil.toISOString();
         }
-        await supabaseAdmin.from("admin").update(failUpdate).eq("id", adminData.id);
-        return { success: false, message: `รหัสผ่าน Admin ไม่ถูกต้อง` };
+        await supabaseAdmin
+          .from("admin")
+          .update(failUpdate)
+          .eq("id", adminData.id);
+        return { success: false, message: "รหัสผ่าน Admin ไม่ถูกต้อง" };
       }
     }
 
     await new Promise((resolve) => setTimeout(resolve, 1000));
     return { success: false, message: "ชื่อบัญชีหรือรหัสผ่านไม่ถูกต้อง" };
-  } catch (err) {
-    console.error("Login Error:", err);
+  } catch {
     return { success: false, message: "เกิดข้อผิดพลาดในการเชื่อมต่อระบบ" };
   }
 }

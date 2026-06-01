@@ -24,7 +24,6 @@ export async function register(prevState: any, formData: FormData) {
     }
 
     const users = formData.get("users");
-    const gm_user = formData.get("gm_user");
     const photo_file = formData.get("photo") as File;
     const guild_users = formData.get("guild_users");
     const description = formData.get("description");
@@ -32,7 +31,6 @@ export async function register(prevState: any, formData: FormData) {
 
     console.log("--- Upload Debug ---");
     console.log("Users:", users);
-    console.log("GM User (Input):", gm_user);
     console.log("Photo File:", photo_file?.name, "Size:", photo_file?.size, "Type:", photo_file?.type);
     console.log("Quests ID:", quests_id);
 
@@ -48,6 +46,20 @@ export async function register(prevState: any, formData: FormData) {
     
     const supabase = await createClient(); // Client ปกติ
     const supabaseAdmin = await createAdminClient(); // 🔒 Admin Client สำหรับบวกคะแนนโดยเฉพาะ
+
+    // --- ดึงข้อมูล GM จาก Session (Security Fix: ป้องกันการสวมรอย) ---
+    const { data: gmData, error: gmError } = await supabase
+      .from("gm")
+      .select("id, gm_name")
+      .eq("gm_id", session.id)
+      .single();
+
+    if (gmError || !gmData) {
+      return { success: false, message: "ไม่พบข้อมูล GM ในระบบ" };
+    }
+
+    const gmInternalId = gmData.id;
+    const gmDisplayName = gmData.gm_name || "Unknown GM";
 
     // 1. 📤 อัปโหลดไฟล์หลักฐาน
     // 💡 ใช้ supabaseAdmin เพื่อข้ามกฎ RLS ในการอัปโหลดไฟล์ (เพราะเป็น Server Action ที่เราคัดกรองสิทธิ์แล้ว)
@@ -74,7 +86,7 @@ export async function register(prevState: any, formData: FormData) {
       .insert([
         {
           users: Number(users), 
-          gm_user: Number(gm_user), // ตอนนี้ส่งเป็น ID (ตัวเลข) แล้ว
+          gm_user: gmInternalId, // ใช้ Internal ID จากฐานข้อมูล
           guild_users: guild_users,
           description: description,
           photo_url: publicAttachmentUrl.data.publicUrl,
@@ -85,29 +97,24 @@ export async function register(prevState: any, formData: FormData) {
 
     if (insertError) {
       console.error("Database Error (Photo):", insertError);
-      return { success: false, message: "ไม่สามารถบันทึกข้อมูลรูปลงตารางได้ (Anon Client): " + insertError.message };
+      return { success: false, message: "ไม่สามารถบันทึกข้อมูลรูปลงตารางได้: " + insertError.message };
     }
 
-    // --- ดึงชื่อ GM มาเก็บไว้ใน Logs (เพราะ score_logs เก็บเป็นชื่อ) ---
-    const { data: gmData } = await supabase
-      .from("gm")
-      .select("gm_name")
-      .eq("id", Number(gm_user))
-      .single();
-    
-    const gmDisplayName = gmData?.gm_name || "Unknown GM";
-
     // 3. 🎯 ระบบบวกคะแนนอัตโนมัติ (Auto-Scoring)
-    // 3.1 ดึงคะแนนจากภารกิจที่เลือก
+    // 3.1 ดึงคะแนนจากภารกิจที่เลือก และตรวจสอบความถูกต้อง (Security Fix: ตรวจสอบสถานะ Quest)
     const { data: questData, error: questError } = await supabase
       .from("quests")
-      .select("base_points")
+      .select("base_points, is_active")
       .eq("quests_id", Number(quests_id))
       .single();
 
     if (questError || !questData) {
       console.error("Fetch Quest Points Error:", questError);
-      return { success: false, message: "ไม่พบข้อมูลคะแนนของภารกิจนี้" };
+      return { success: false, message: "ไม่พบข้อมูลภารกิจนี้" };
+    }
+
+    if (!questData.is_active) {
+      return { success: false, message: "ภารกิจนี้ถูกปิดใช้งานแล้ว ไม่สามารถรับคะแนนได้" };
     }
 
     const pointsToAdd = questData.base_points || 0;

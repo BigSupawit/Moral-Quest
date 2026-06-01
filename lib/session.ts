@@ -1,6 +1,5 @@
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
-import { NextRequest, NextResponse } from "next/server";
 
 const secretKey = process.env.SESSION_SECRET;
 if (!secretKey) {
@@ -12,7 +11,7 @@ export async function encrypt(payload: any) {
   return await new SignJWT(payload)
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
-    .setExpirationTime("24h")
+    .setExpirationTime("8h")  // แก้จาก 24h → 8h
     .sign(key);
 }
 
@@ -22,14 +21,11 @@ export async function decrypt(input: string): Promise<any> {
       algorithms: ["HS256"],
     });
     return payload;
-  } catch (error) {
-    return null;
+  } catch {
+    return null;  // ลบ error parameter ออก ไม่ expose error details
   }
 }
 
-/**
- * 🍪 ดึงข้อมูล Session จาก Cookie
- */
 export async function getSession() {
   const cookieStore = await cookies();
   const session = cookieStore.get("mq-session-v2")?.value;

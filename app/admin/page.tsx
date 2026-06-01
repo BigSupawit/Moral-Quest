@@ -101,7 +101,7 @@ export default async function AdminDashboard() {
   const maxActivity = Math.max(...activityData.map(d => d[1]), 1);
 
   const { data: topGuilds } = await supabase.from("guild_scores").select("*").order("total_points", { ascending: false }).limit(3);
-  const { data: topStudents } = await supabase.from("users").select("student_fullname, personal_points").order("personal_points", { ascending: false }).limit(5);
+  const { data: topStudents } = await supabase.from("leaderboard").select("student_fullname, personal_points, overall_rank").order("personal_points", { ascending: false }).limit(5);
 
   const formatThaiTime = (dateString: string | null) => {
     if (!dateString) return "-";

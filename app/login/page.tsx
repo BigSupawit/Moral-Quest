@@ -1,9 +1,9 @@
 'use client';
 
-import { useState, Suspense } from "react";
+import { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { loginAction } from "./action";
-import { ChevronLeft, Home } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 
 function LoginForm() {
@@ -12,11 +12,20 @@ function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  
+  // 🎯 1. เพิ่มสถานะควบคุมการเรนเดอร์ฝั่ง Client (Hydration Safeguard)
+  const [isMounted, setIsMounted] = useState(false);
+
   const router = useRouter();
   const searchParams = useSearchParams();
   
   // ตรวจสอบว่ามีการส่ง Message มาจาก Middleware หรือไม่ (เช่น Unauthorized)
   const message = searchParams.get("message");
+
+  // 🎯 2. เรียกใช้ useEffect เพื่อเปิดสิทธิ์การโชว์ UI ทันทีที่เรนเดอร์บนบราวเซอร์สำเร็จ
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -30,7 +39,7 @@ function LoginForm() {
         router.push("/user");
       } else if (result.role === "gm") {
         router.push("/gm");
-      }else if (result.role === "admin"){
+      } else if (result.role === "admin") {
         router.push("/admin");
       }
       router.refresh();
@@ -45,7 +54,7 @@ function LoginForm() {
       {/* 🏠 ปุ่มกลับหน้าหลักด้านบนการ์ด */}
       <Link 
         href="/" 
-        className="flex items-center gap-2 text-black  transition-colors mb-6 w-fit text-sm font-thai group"
+        className="flex items-center gap-2 text-black transition-colors mb-6 w-fit text-sm font-thai group"
       >
         <div className="p-2 bg-white border-[2px] border-black rounded-full shadow-sm group-hover:shadow-md transition-all">
           <ChevronLeft size={16} />
@@ -54,11 +63,11 @@ function LoginForm() {
       </Link>
 
       <div className="bg-white p-8 rounded shadow-2xl border-[8px] border-black shadow-[0.9rem_0.9rem_#121212]">
-        <h1 className="text-[22px]  text-center mb-2 text-black tracking-tight font-daruma">Moral Quest Log in</h1>
+        <h1 className="text-[22px] text-center mb-2 text-black tracking-tight font-daruma">Moral Quest Log in</h1>
         <h6 className="text-[10px] font-black font-thai text-center mb-8 text-black uppercase tracking-[0.1em]"></h6>
 
-        {/* แสดงข้อความแจ้งเตือนจากระบบ (ถ้ามี) */}
-        {message === "unauthorized" && (
+        {/* 🎯 3. นำ isMounted มาควบคุมเงื่อนไขป้องกันการMismatchระหว่าง Server และ Browser */}
+        {isMounted && message === "unauthorized" && (
           <div className="mb-6 p-4 bg-amber-50 border border-amber-200 rounded-2xl text-amber-700 text-xs text-center font-bold animate-pulse">
             ⚠️ กรุณาเข้าสู่ระบบก่อนเข้าใช้งานหน้านี้
           </div>
@@ -81,7 +90,6 @@ function LoginForm() {
           <div className="flex flex-col gap-2">
             <label className="text-gray-700 font-thai text-xs uppercase tracking-wider" htmlFor="studentId">รหัสผ่าน (Password)</label>
             <input
-              
               id="studentId"
               type={showPassword ? "text" : "password"}
               placeholder=""
@@ -92,7 +100,6 @@ function LoginForm() {
             />
             <div className="flex items-center gap-2 mt-1">
               <input
-                
                 type="checkbox"
                 id="show-password-login"
                 className="w-4 h-4 rounded border-black text-black focus:ring-black cursor-pointer"
@@ -117,7 +124,7 @@ function LoginForm() {
           <button
             type="submit"
             disabled={isLoading}
-            className="bg-black border-4 border-black text-white py-4 rounded- mt-4  hover:text-white active:scale-[0.98] 
+            className="bg-black border-4 border-black text-white py-4 rounded- mt-4 hover:text-white active:scale-[0.98] 
             transition-all font-thai text-sm uppercase tracking-widest "
           >
             {isLoading ? "กำลังตรวจสอบข้อมูล..." : "เข้าสู่ระบบ"}

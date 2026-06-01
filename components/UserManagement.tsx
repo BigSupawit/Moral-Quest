@@ -28,7 +28,7 @@ export default function UserManagement() {
   const [isLoading, setIsLoading] = useState(true);
 
   const fetchGuildMeta = async () => {
-    const { data } = await supabase.from("guilds").select("*");
+    const { data } = await supabase.from("guilds").select("guilds_name, guild_color, guild_image, guild_logo_color");
     const meta: Record<string, any> = {};
     data?.forEach(g => {
       meta[g.guilds_name] = g;
@@ -39,8 +39,8 @@ export default function UserManagement() {
   const fetchUsers = async () => {
     setIsLoading(true);
     let query = supabase
-      .from("users")
-      .select("*", { count: "exact" })
+      .from("leaderboard")
+      .select("user_id, student_fullname, grade, guild_name, personal_points, overall_rank", { count: "exact" })
       .order("personal_points", { ascending: false, nullsFirst: false });
 
     if (search) {
@@ -53,7 +53,7 @@ export default function UserManagement() {
     );
 
     if (error) {
-      console.error("error", error);
+      console.error("Supabase error:", error.message, "| Details:", error.details, "| Hint:", error.hint);
       setIsLoading(false);
       return;
     }
@@ -67,7 +67,7 @@ export default function UserManagement() {
     setIsLoading(true);
     const { data, error, count } = await supabase
       .from("guild_scores")
-      .select("*", { count: "exact" })
+      .select("guild_name, total_points, member_count", { count: "exact" })
       .order("total_points", { ascending: false })
       .range(
         (page - 1) * itemsPerPageGuild,
@@ -75,7 +75,7 @@ export default function UserManagement() {
       );
 
     if (error) {
-      console.error("error", error);
+      console.error("Supabase error:", error.message, "| Details:", error.details, "| Hint:", error.hint);
       setIsLoading(false);
       return;
     }
@@ -138,19 +138,19 @@ export default function UserManagement() {
   // ฟังก์ชันช่วยเลือกสีและไอคอนตามอันดับ
   const getRankStyle = (rank: number) => {
     if (rank === 1) return {
-      container: "bg-[#FF88BA] border-[2px] border-[#FF3E9B] shadow-[0.15rem_0.15rem_#FF3E9B]",
-      icon: <Crown className="text-white" size={24} />,
-      rankText: "text-white font-daruma  text-2xl"
+      container: "bg-[url('/photo-1.jpg')] bg-cover bg-center bg-no-repeat border-[2px] border-[#6367FF] shadow-[0.15rem_0.15rem_#6367FF]",
+      icon: <Crown className="text-[#6367FF]" size={24} />,
+      rankText: "text-[#6367FF] font-daruma  text-2xl"
     };
     if (rank === 2) return {
-      container: "bg-[#B2B0E8] border-[2px] border-[#3B38A0] shadow-[0.15rem_0.15rem_#3B38A0]",
-      icon: <Medal className="text-[#3B38A0] fill-[#3B38A0]" size={24} />,
-      rankText: "text-[#3B38A0] font-daruma  text-xl"
+      container: "bg-[url('/photo-5.jpg')] bg-cover bg-center bg-no-repeat border-[2px] border-[#021A54] shadow-[0.15rem_0.15rem_#021A54]",
+      icon: <Medal className="text-[#021A54] fill-[#021A54]" size={24} />,
+      rankText: "text-[#021A54] font-daruma  text-xl"
     };
     if (rank === 3) return {
-      container: "bg-[#D9E9CF] border-[2px] border-[#96A78D] shadow-[0.15rem_0.15rem_#96A78D]",
-      icon: <Medal className="text-[#96A78D] fill-[#96A78D]" size={24} />,
-      rankText: "text-[#96A78D] font-daruma text-xl"
+      container: "bg-[url('/photo-22.jpg')] bg-cover bg-center bg-no-repeat border-[2px] border-[#0D530E] shadow-[0.15rem_0.15rem_#0D530E]",
+      icon: <Medal className="text-[#0D530E] fill-[#0D530E]" size={24} />,
+      rankText: "text-[#0D530E] font-daruma text-xl"
     };
     return {
       container: "bg-[#FFFFFF] border-[2px] border-black shadow-[0.15rem_0.15rem_#121212]",
@@ -227,7 +227,9 @@ export default function UserManagement() {
                   <div className="text-center py-20 text-zinc-600 font-thai">ไม่พบคะแนนของนักเรียนในขณะนี้</div>
                 ) : (
                   users.map((user: any, index: number) => {
-                    const currentRank = (page - 1) * itemsPerPage + index + 1;
+                    // 🛡️ ใช้ overall_rank จาก View แต่ถ้าไม่มีให้ถอยไปใช้การคำนวณลำดับปกติ (Fallback)
+                    const calculatedRank = (page - 1) * itemsPerPage + index + 1;
+                    const currentRank = user.overall_rank || calculatedRank;
                     const style = getRankStyle(currentRank);
                     return (
                       <div 
