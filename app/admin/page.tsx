@@ -112,9 +112,12 @@ export default async function AdminDashboard() {
     <div className="min-h-screen bg-[#050505] text-zinc-100 p-6 md:p-10 font-sans">
       {/* 🧭 Header */}
       <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-10">
-        <div>
-          <h1 className="text-3xl font-black font-daruma tracking-tight text-[#FF0000] mb-1 uppercase">Admin Commander</h1>
-          <p className="text-white/40 font-medium text-xs">ศูนย์บัญชาการข้อมูลและตรวจสอบหลักฐาน</p>
+         <div className="flex items-center gap-3">
+          {/* shadow-[0_0_20px_-5px_...]: การทำเงาเรืองแสงรอบกล่องไอคอน */}
+         <Link href="/" className="flex items-center gap-2 font-daruma text-[40px]  
+         tracking-tighter text-[#FF0000] font-black">
+          Admin Commander
+        </Link>
         </div>
         <div className="flex flex-wrap gap-2">
           <Link href="/gm" className="px-4 py-2 bg-zinc-800 border border-zinc-700 rounded-xl text-[10px] font-bold hover:bg-blue-500/20 hover:border-blue-500/50 transition-all flex items-center gap-2 uppercase tracking-widest text-white">

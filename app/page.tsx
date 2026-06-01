@@ -183,7 +183,7 @@ export default async function Page() {
           MORAL QUEST
         </Link>
         <Link
-          href={!isLoggedIn ? "/login" : userRole === "gm" ? "/gm" : "/user"}
+          href={!isLoggedIn ? "/login" : userRole === "admin" ? "/admin" : userRole === "gm" ? "/gm" : "/user"}
           className="px-6 py-2 bg-[#FF88BA] border-2 border-black text-white rounded-[4px] 
           inline-flex items-center justify-center hover:border-black transition-all text-[15px] 
           shadow-[0.15rem_0.15rem_#121212] active:translate-x-[0.1rem] 
@@ -193,7 +193,7 @@ export default async function Page() {
             <span className="font-thai">LOGIN</span>
           ) : (
             <span className="font-thai text-[20px] leading-none py-1">
-              {userRole === "gm" ? "แดชบอร์ด GM" : "ดูคะแนน"}
+              {userRole === "admin" ? "แดชบอร์ด Admin" : userRole === "gm" ? "แดชบอร์ด GM" : "ดูคะแนน"}
             </span>
           )}
         </Link>

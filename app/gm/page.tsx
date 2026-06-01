@@ -47,15 +47,9 @@ export default async function GMPage() {
       <nav className="w-full max-w-6xl flex justify-between items-center py-8 mb-8 border-b border-zinc-900">
         <div className="flex items-center gap-3">
           {/* shadow-[0_0_20px_-5px_...]: การทำเงาเรืองแสงรอบกล่องไอคอน */}
-         <Link href="/" className="flex items-center gap-2">
-          <Image 
-            src="/logo1.png" 
-            alt="MORAL QUEST" 
-            width={240} 
-            height={60} 
-            className="h-auto w-auto max-h-[60px]"
-            priority
-          />
+         <Link href="/" className="flex items-center gap-2 font-daruma text-[40px]  
+         tracking-tighter text-black font-black">
+          GM Dashboard
         </Link>
         </div>
 
