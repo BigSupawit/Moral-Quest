@@ -127,9 +127,12 @@ export default async function AdminDashboard() {
             <User size={14} className="text-orange-400" /> Student View
           </Link>
           <div className="w-px h-8 bg-zinc-800 mx-2 hidden md:block" />
+
           <Link href="/admin/users" className="px-4 py-2 bg-zinc-800 border border-zinc-700 rounded-xl text-[10px] font-bold hover:bg-zinc-700 transition-all flex items-center gap-2 uppercase tracking-widest text-white">
             <Users size={14} className="text-purple-400" /> Students
           </Link>
+
+         
 
           <Link href="/admin/gms" className="px-4 py-2 bg-zinc-800 border border-zinc-700 rounded-xl text-[10px] font-bold hover:bg-zinc-700 transition-all flex items-center gap-2 uppercase tracking-widest">
             <Shield size={14} className="text-green-400" /> GMs
