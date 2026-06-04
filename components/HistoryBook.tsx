@@ -27,7 +27,7 @@ import {
 // --- Constants ---
 
 const FRAMES = {
-  classic: "bg-white p-3 pb-8 shadow-xl border border-black/5",
+  classic: "bg-white p-3 pb-3 border-2 border-pink-50 shadow-[0_20px_50px_rgba(0,0,0,0.15)] relative overflow-visible before:absolute before:-top-4 before:left-1/2 before:-translate-x-1/2 before:w-24 before:h-9 before:bg-yellow-100/80 before:backdrop-blur-sm before:border-x-2 before:border-dashed before:border-yellow-300/40 before:rotate-2 before:z-40 ",
   washi: "border-2 border-black/10 shadow-md",
   film: "border-[12px] border-zinc-900 border-x-[20px] shadow-2xl",
   lace: "border-8 border-double border-pink-100 shadow-sm",
@@ -157,24 +157,40 @@ const DiaryPageContent = ({
 
       {photoUrl && (
         <div className="relative mb-6 group/photo-box">
-          {onEdit && (
-            <button
-              onClick={() => onEdit(log.score_id, log.frame_style ?? "classic")}
-              className="absolute -right-2 -top-2 w-10 h-10 md:w-8 md:h-8 bg-white text-black rounded-full flex items-center justify-center z-40 shadow-lg hover:scale-110 transition-all opacity-100 md:opacity-0 group-hover/photo-box:opacity-100"
+          <div className="absolute -right-2 -top-2 flex gap-2 z-40">
+            {/* Download Button (Raw Photo) */}
+            <a 
+              href={photoUrl} 
+              target="_blank" 
+              rel="noopener noreferrer" 
+              download 
+              className="w-10 h-10 md:w-8 md:h-8 bg-white text-[#DA0037] rounded-full flex items-center justify-center shadow-lg hover:scale-110 transition-all opacity-100 md:opacity-0 group-hover/photo-box:opacity-100"
+              title="ดาวน์โหลดรูปภาพต้นฉบับ"
             >
-              <Brush size={18} />
-            </button>
-          )}
+              <Download size={18} />
+            </a>
+            
+            {/* Edit Frame Button */}
+            {onEdit && (
+              <button
+                onClick={() => onEdit(log.score_id, log.frame_style ?? "classic")}
+                className="w-10 h-10 md:w-8 md:h-8 bg-white text-black rounded-full flex items-center justify-center shadow-lg hover:scale-110 transition-all opacity-100 md:opacity-0 group-hover/photo-box:opacity-100"
+                title="เปลี่ยนกรอบรูป"
+              >
+                <Brush size={18} />
+              </button>
+            )}
+          </div>
+
           <div className={`${FRAMES[currentFrame] ?? FRAMES.classic} transition-all duration-500 overflow-hidden relative`}>
             <div className="aspect-[4/3] overflow-hidden bg-zinc-100 relative">
               <img src={photoUrl} alt="Proof" loading="lazy" decoding="async" className="w-full h-full object-cover" />
-              {!onEdit && (
-                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover/photo-box:opacity-100 transition-opacity flex items-center justify-center z-30">
-                  <a href={photoUrl} target="_blank" rel="noopener noreferrer" download className="bg-black text-white px-4 py-2 rounded-full text-[10px] font-black uppercase flex items-center gap-2">
-                    <Download size={14} /> Save Photo
-                  </a>
-                </div>
-              )}
+              {/* Overlay (Optional fallback for mobile) */}
+              <div className="absolute inset-0 bg-black/40 opacity-0 group-hover/photo-box:opacity-100 transition-opacity flex items-center justify-center z-30 pointer-events-none md:pointer-events-auto">
+                <a href={photoUrl} target="_blank" rel="noopener noreferrer" download className="md:hidden bg-black text-white px-4 py-2 rounded-full text-[10px] font-black uppercase flex items-center gap-2 pointer-events-auto">
+                  <Download size={14} /> Save Photo
+                </a>
+              </div>
             </div>
           </div>
         </div>
@@ -198,17 +214,7 @@ const DiaryPageContent = ({
             Official Record #{log.score_id}
           </span>
         </div>
-        <div className="flex items-center gap-3">
-          {onShare && (
-            <button
-              onClick={() => onShare(log.score_id)}
-              className="flex items-center gap-1.5 text-zinc-500 hover:text-[#DA0037] transition-colors bg-white/50 px-3 py-1.5 rounded-full border border-black/5 hover:border-[#DA0037]/30"
-              title="แชร์หน้านี้เป็นรูปภาพ"
-            >
-              <Share2 size={14} />
-              <span className="text-[10px] font-black uppercase tracking-widest font-thai">Save image</span>
-            </button>
-          )}
+        <div className="flex items-center gap-2">
           <Shield size={14} className="text-black opacity-50" />
         </div>
       </div>

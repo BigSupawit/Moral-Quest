@@ -51,7 +51,7 @@ export default function RealtimeQuestList({ initialQuests }: { initialQuests: Qu
         className="text-black text-center py-20 bg-white/90 w-full max-w-md 
         rounded-xl border-[2px] border-black font-daruma backdrop-blur-sm mt-10 mx-auto"
       >
-        COMING SOON ...
+        COMING SOON 👀 
       </div>
     );
   }

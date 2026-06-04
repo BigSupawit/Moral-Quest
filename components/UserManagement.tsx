@@ -367,7 +367,7 @@ export default function UserManagement() {
                               })()}
                             </div>
                             <div>
-                              <div className="text-black font-bold text-lg leading-tight uppercase tracking-wider">
+                              <div className="text-black font-thai text-lg leading-tight uppercase tracking-wider">
                                 {guild.guild_name}
                               </div>
                               <div className="text-zinc-500 text-[10px] flex items-center gap-1 mt-1">
